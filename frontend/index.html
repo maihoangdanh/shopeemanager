@@ -1,0 +1,1852 @@
+<title>Trio Data — Dashboard (real data)</title>
+<style>
+  :root {
+    --paper: #EEF1F4; --paper-raised: #FFFFFF; --paper-sunken: #E4E8EC;
+    --ink: #12151B; --ink-soft: #545C68; --ink-faint: #8A93A0;
+    --accent: #E0703A; --accent-soft: #FBE7DB;
+    --positive: #17825F; --positive-soft: #E1F3EC;
+    --negative: #C43E3E; --negative-soft: #FBE7E5;
+    --violet: #6E63D6; --violet-soft: #E9E7FA;
+    --line: #DBDFE5; --line-soft: #E9ECEF;
+    --shadow: 0 1px 2px rgba(18,21,27,0.04), 0 8px 24px -12px rgba(18,21,27,0.12);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #12151B; --paper-raised: #191D25; --paper-sunken: #0D1015;
+      --ink: #EDEFF2; --ink-soft: #A6ADB8; --ink-faint: #6B7280;
+      --accent: #EE8B5B; --accent-soft: #3A2A20;
+      --positive: #3FC290; --positive-soft: #16332A;
+      --negative: #E8706F; --negative-soft: #3A2020;
+      --violet: #9A90F0; --violet-soft: #2A2748;
+      --line: #262B33; --line-soft: #1E222A;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #12151B; --paper-raised: #191D25; --paper-sunken: #0D1015;
+    --ink: #EDEFF2; --ink-soft: #A6ADB8; --ink-faint: #6B7280;
+    --accent: #EE8B5B; --accent-soft: #3A2A20;
+    --positive: #3FC290; --positive-soft: #16332A;
+    --negative: #E8706F; --negative-soft: #3A2020;
+    --violet: #9A90F0; --violet-soft: #2A2748;
+    --line: #262B33; --line-soft: #1E222A;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --paper: #EEF1F4; --paper-raised: #FFFFFF; --paper-sunken: #E4E8EC;
+    --ink: #12151B; --ink-soft: #545C68; --ink-faint: #8A93A0;
+    --accent: #E0703A; --accent-soft: #FBE7DB;
+    --positive: #17825F; --positive-soft: #E1F3EC;
+    --negative: #C43E3E; --negative-soft: #FBE7E5;
+    --violet: #6E63D6; --violet-soft: #E9E7FA;
+    --line: #DBDFE5; --line-soft: #E9ECEF;
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  button { font-family: inherit; }
+  .shell { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+
+  .sidebar { background: var(--paper-raised); border-right: 1px solid var(--line); padding: 22px 16px; display: flex; flex-direction: column; gap: 28px; }
+  .brand { display: flex; align-items: center; gap: 9px; padding: 0 6px; }
+  .brand-mark { width: 26px; height: 26px; border-radius: 7px; background: linear-gradient(155deg, var(--accent), var(--violet)); flex: none; }
+  .brand-name { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  .brand-sub { font-size: 10.5px; color: var(--ink-faint); letter-spacing: 0.02em; }
+  nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; font-size: 13.5px; color: var(--ink-soft); font-weight: 500; cursor: pointer; border: none; background: none; text-align: left; width: 100%; }
+  .nav-item .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-faint); flex: none; }
+  .nav-item.active { background: var(--accent-soft); color: var(--accent); }
+  .nav-item.active .dot { background: var(--accent); }
+  .sidebar-foot { margin-top: auto; border-top: 1px solid var(--line-soft); padding-top: 14px; font-size: 11.5px; color: var(--ink-faint); line-height: 1.5; }
+  .sidebar-foot b { color: var(--ink-soft); font-weight: 600; }
+  .sidebar-rating { display: flex; align-items: center; gap: 5px; margin-top: 6px; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .sidebar-rating .star { color: var(--accent); }
+
+  .main { padding: 22px 30px 40px; max-width: 1180px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .topbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 22px; flex-wrap: wrap; }
+  .topbar h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 4px; }
+  .topbar-sub { font-size: 12.5px; color: var(--ink-faint); display: flex; align-items: center; gap: 7px; }
+  .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--positive); box-shadow: 0 0 0 3px var(--positive-soft); }
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+  .range-pill { font-size: 12.5px; font-weight: 600; padding: 8px 13px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper-raised); color: var(--ink-soft); }
+
+  .period-selector { display: inline-flex; padding: 3px; border-radius: 9px; background: var(--paper-sunken); border: 1px solid var(--line); gap: 2px; }
+  .period-btn { border: none; background: transparent; color: var(--ink-soft); font-size: 12.5px; font-weight: 600; padding: 7px 14px; border-radius: 6px; cursor: pointer; }
+  .period-btn:hover { color: var(--ink); }
+  .period-btn[aria-pressed="true"] { background: var(--paper-raised); color: var(--ink); box-shadow: var(--shadow); }
+  .period-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .tile { background: var(--paper-raised); border: 1px solid var(--line); border-radius: 12px; padding: 15px 16px; box-shadow: var(--shadow); }
+  .tile-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); font-weight: 600; margin-bottom: 9px; }
+  .tile-value { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .tile-value small { font-size: 12px; font-weight: 500; color: var(--ink-faint); margin-left: 2px; }
+  .tile-delta { margin-top: 8px; display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; padding: 2px 7px 2px 6px; border-radius: 100px; }
+  .tile-delta.pos { background: var(--positive-soft); color: var(--positive); }
+  .tile-delta.neg { background: var(--negative-soft); color: var(--negative); }
+  .tile-delta.flat { background: var(--paper-sunken); color: var(--ink-faint); }
+
+  .notice { display: flex; gap: 10px; align-items: flex-start; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 10px; padding: 10px 13px; font-size: 12px; color: var(--ink); margin-bottom: 16px; }
+  .notice b { color: var(--accent); }
+
+  .chart-card { background: var(--paper-raised); border: 1px solid var(--line); border-radius: 12px; padding: 18px 18px 8px; box-shadow: var(--shadow); margin-bottom: 14px; }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; gap: 10px; flex-wrap: wrap; }
+  .card-title { font-size: 13.5px; font-weight: 700; }
+  .card-caption { font-size: 11.5px; color: var(--ink-faint); margin-top: 2px; }
+  .legend { display: flex; gap: 14px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ink-soft); font-weight: 500; }
+  .legend-swatch { width: 8px; height: 8px; border-radius: 2px; }
+
+  .chart-wrap { position: relative; margin-top: 6px; }
+  .chart-callout { position: absolute; top: 14px; right: 14px; background: var(--ink); color: var(--paper); font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 11px; padding: 6px 9px; border-radius: 7px; box-shadow: var(--shadow); line-height: 1.4; }
+  .chart-callout .cdate { display: block; opacity: 0.6; font-family: var(--sans); font-size: 10px; margin-bottom: 1px; }
+  .anomaly-note { position: absolute; font-size: 10.5px; font-weight: 600; color: var(--negative); background: var(--negative-soft); padding: 4px 8px; border-radius: 6px; transform: translate(-50%, -130%); white-space: nowrap; pointer-events: none; }
+  .empty-chart { display: flex; align-items: center; justify-content: center; height: 180px; color: var(--ink-faint); font-size: 12.5px; text-align: center; padding: 0 40px; }
+
+  .forecast-card { background: var(--paper-raised); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .forecast-card.insufficient { background: var(--paper-sunken); border-style: dashed; }
+  .forecast-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); font-weight: 600; margin-bottom: 6px; }
+  .forecast-value { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 700; color: var(--violet); }
+  .forecast-caption { font-size: 11.5px; color: var(--ink-faint); margin-top: 3px; max-width: 500px; }
+  .forecast-icon { width: 36px; height: 36px; border-radius: 9px; background: var(--violet-soft); color: var(--violet); display: flex; align-items: center; justify-content: center; flex: none; font-size: 16px; }
+  .forecast-card.insufficient .forecast-icon { background: var(--paper); color: var(--ink-faint); }
+
+  .row2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
+  .panel { background: var(--paper-raised); border: 1px solid var(--line); border-radius: 12px; padding: 16px 16px 10px; box-shadow: var(--shadow); margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-faint); font-weight: 600; padding: 0 8px 8px 0; border-bottom: 1px solid var(--line-soft); }
+  th.num, td.num { text-align: right; }
+  td { font-size: 12.5px; padding: 9px 8px 9px 0; border-bottom: 1px solid var(--line-soft); }
+  tr:last-child td { border-bottom: none; }
+  td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .prod-name { font-weight: 600; }
+  .prod-cat { font-size: 10.5px; color: var(--ink-faint); font-weight: 500; }
+  .bar-track { width: 54px; height: 5px; background: var(--line-soft); border-radius: 4px; overflow: hidden; display: inline-block; margin-right: 8px; vertical-align: middle; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 4px; }
+
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .campaign-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line-soft); }
+  .campaign-row:last-child { border-bottom: none; }
+  .campaign-name { font-size: 12.5px; font-weight: 600; }
+  .campaign-meta { font-size: 10.5px; color: var(--ink-faint); font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .roas-chip { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 7px; }
+  .roas-chip.good { background: var(--positive-soft); color: var(--positive); }
+  .roas-chip.warn { background: var(--accent-soft); color: var(--accent); }
+
+  .health-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 2px; }
+  .health-item { text-align: center; padding: 10px 4px; background: var(--paper-sunken); border-radius: 9px; }
+  .health-val { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 700; }
+  .health-lbl { font-size: 10px; color: var(--ink-faint); margin-top: 3px; }
+
+  .status-pill { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 100px; }
+  .status-pill.ok { background: var(--positive-soft); color: var(--positive); }
+  .status-pill.warn { background: var(--accent-soft); color: var(--accent); }
+  .status-pill.bad { background: var(--negative-soft); color: var(--negative); }
+  .status-pill.neutral { background: var(--paper-sunken); color: var(--ink-soft); }
+
+  .alert-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line-soft); font-size: 12.5px; }
+  .alert-row:last-child { border-bottom: none; }
+  .alert-badge { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 11.5px; font-weight: 700; color: var(--negative); background: var(--negative-soft); padding: 3px 8px; border-radius: 7px; }
+
+  .footnote { margin-top: 16px; font-size: 11px; color: var(--ink-faint); text-align: center; }
+
+  /* Financial Overview tab */
+  .section-banner {
+    background: var(--accent); color: #fff; font-size: 13px; font-weight: 700;
+    letter-spacing: 0.02em; padding: 9px 14px; border-radius: 9px 9px 0 0; margin-top: 18px;
+  }
+  .section-banner:first-of-type { margin-top: 0; }
+  .fin-columns {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: var(--line); border: 1px solid var(--line); border-radius: 0 0 9px 9px; overflow: hidden;
+    box-shadow: var(--shadow); margin-bottom: 4px;
+  }
+  .fin-column { background: var(--paper-raised); display: flex; flex-direction: column; }
+  .fin-column-banner {
+    background: var(--negative); color: #fff; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.04em; text-align: center; padding: 7px 8px; text-transform: uppercase;
+  }
+  .fin-cards-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
+  .fin-card { background: var(--paper-sunken); border-radius: 8px; padding: 9px 10px; }
+  .fin-card-label { font-size: 9.5px; color: var(--ink-faint); font-weight: 600; margin-bottom: 5px; line-height: 1.3; }
+  .fin-card-value { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 14.5px; font-weight: 700; }
+  .fin-card-delta { margin-top: 4px; font-size: 9.5px; font-weight: 600; }
+  .fin-card-delta.pos { color: var(--positive); } .fin-card-delta.neg { color: var(--negative); } .fin-card-delta.flat { color: var(--ink-faint); }
+  .fin-column-chart-wrap { padding: 6px 10px 10px; flex: 1; }
+  .fin-column-chart-caption { font-size: 9.5px; color: var(--ink-faint); text-align: center; margin-top: 2px; }
+  .fin-legend-mini { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; font-size: 9px; color: var(--ink-soft); margin-top: 4px; }
+  .fin-legend-mini span.dot { display: inline-block; width: 6px; height: 6px; border-radius: 2px; margin-right: 3px; vertical-align: middle; }
+  .mini-axis { display: flex; font-size: 8.5px; color: var(--ink-faint); margin-top: 2px; padding-left: 30px; }
+  .mini-axis span { flex: 1; text-align: center; }
+  select.range-pill { appearance: none; -webkit-appearance: none; padding-right: 26px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0 L5 6 L10 0' fill='none' stroke='%23545C68' stroke-width='1.3'/></svg>");
+    background-repeat: no-repeat; background-position: right 10px center;
+  }
+  input.date-input { font-family: inherit; color: var(--ink); font-size: 12px; padding: 7px 10px; cursor: pointer; }
+  input.date-input::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 0.6; }
+
+  .pl-chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .bar-legend { display: flex; gap: 14px; margin-bottom: 4px; }
+  .month-axis { display: flex; font-size: 10px; color: var(--ink-faint); margin-top: 4px; }
+  .month-axis span { flex: 1; text-align: center; }
+</style>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div><div class="brand-name">Trio Data</div><div class="brand-sub">Shopee Analytics</div></div>
+    </div>
+    <nav id="nav">
+      <button class="nav-item active" data-screen="financial"><span class="dot"></span>Overview</button>
+      <button class="nav-item" data-screen="overview"><span class="dot"></span>Overview Shop</button>
+      <button class="nav-item" data-screen="orders"><span class="dot"></span>Orders</button>
+      <button class="nav-item" data-screen="products"><span class="dot"></span>Products</button>
+      <button class="nav-item" data-screen="ads"><span class="dot"></span>Ads</button>
+      <button class="nav-item" data-screen="shop-health"><span class="dot"></span>Shop Health</button>
+    </nav>
+    <div class="sidebar-foot">
+      Connected shop<br><b>Trioderma Official</b><br>via Shopee Open Platform API
+      <div class="sidebar-rating"><span class="star">★</span> <span id="sidebar-rating">4.9</span> · <span id="sidebar-rating-count">5,7k</span> đánh giá</div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ===================== FINANCIAL OVERVIEW ===================== -->
+    <section class="screen active" id="screen-financial">
+      <div class="topbar">
+        <div><h1>Overview</h1></div>
+        <div class="topbar-actions">
+          <input type="date" class="range-pill date-input" id="fin-date-from">
+          <span style="color:var(--ink-faint);">–</span>
+          <input type="date" class="range-pill date-input" id="fin-date-to">
+        </div>
+      </div>
+
+      <div class="section-banner">Tổng quan <span id="fin-overview-range" style="font-weight:500; opacity:0.85;"></span></div>
+      <div class="fin-columns">
+        <div class="fin-column">
+          <div class="fin-column-banner">Doanh thu</div>
+          <div class="fin-cards-2x2" id="fin-revenue-cards"></div>
+          <div class="fin-column-chart-wrap">
+            <svg id="fin-chart-revenue" viewBox="0 0 300 130" width="100%" height="130"></svg>
+            <div class="mini-axis" id="fin-axis-revenue"></div>
+            <div class="fin-legend-mini">
+              <span><span class="dot" style="background:var(--violet);"></span>Thực nhận</span>
+              <span><span class="dot" style="background:var(--accent);"></span>DT thành công</span>
+            </div>
+          </div>
+        </div>
+        <div class="fin-column">
+          <div class="fin-column-banner">Chi phí sàn</div>
+          <div class="fin-cards-2x2" id="fin-fees-cards"></div>
+          <div class="fin-column-chart-wrap">
+            <svg id="fin-chart-fees" viewBox="0 0 300 130" width="100%" height="130"></svg>
+            <div class="mini-axis" id="fin-axis-fees"></div>
+            <div class="fin-legend-mini">
+              <span><span class="dot" style="background:var(--accent);"></span>Cố định</span>
+              <span><span class="dot" style="background:var(--violet);"></span>Thanh toán</span>
+              <span><span class="dot" style="background:#E85D9C;"></span>Dịch vụ</span>
+              <span><span class="dot" style="background:#E8A25A;"></span>Khác</span>
+            </div>
+          </div>
+        </div>
+        <div class="fin-column">
+          <div class="fin-column-banner">Promotions & Logistics</div>
+          <div class="fin-cards-2x2" id="fin-promo-cards"></div>
+          <div class="fin-column-chart-wrap">
+            <svg id="fin-chart-promo" viewBox="0 0 300 130" width="100%" height="130"></svg>
+            <div class="mini-axis" id="fin-axis-promo"></div>
+            <div class="fin-legend-mini">
+              <span><span class="dot" style="background:var(--accent);"></span>Voucher</span>
+              <span><span class="dot" style="background:var(--violet);"></span>Giảm giá VC</span>
+              <span><span class="dot" style="background:var(--negative);"></span>Đơn hoàn</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-banner">Hiệu suất kinh doanh <span id="fin-perf-range" style="font-weight:500; opacity:0.85;"></span></div>
+      <div class="pl-chart-row" style="margin-top:1px;">
+        <div class="chart-card">
+          <div class="card-head">
+            <div><div class="card-title">P/L (theo tháng)</div><div class="card-caption">DT đơn thành công · Số tiền thực nhận · %phí sàn</div></div>
+            <div class="legend">
+              <div class="legend-item"><span class="legend-swatch" style="background:var(--accent)"></span>DT thành công</div>
+              <div class="legend-item"><span class="legend-swatch" style="background:var(--violet)"></span>Thực nhận</div>
+              <div class="legend-item"><span class="legend-swatch" style="background:var(--negative)"></span>%phí sàn</div>
+            </div>
+          </div>
+          <svg id="pl-chart" viewBox="0 0 560 220" width="100%" height="220" role="img" aria-label="Biểu đồ P/L theo tháng"></svg>
+          <div class="month-axis" id="pl-axis"></div>
+        </div>
+        <div class="chart-card">
+          <div class="card-head"><div><div class="card-title">Tỉ trọng chi phí (theo tháng)</div><div class="card-caption">% trong tổng phí sàn mỗi tháng</div></div></div>
+          <svg id="cost-ratio-chart" viewBox="0 0 560 220" width="100%" height="220" role="img" aria-label="Biểu đồ tỉ trọng chi phí"></svg>
+          <div class="month-axis" id="cost-axis"></div>
+          <div class="legend" style="margin-top:8px;">
+            <div class="legend-item"><span class="legend-swatch" style="background:var(--accent)"></span>Cố định</div>
+            <div class="legend-item"><span class="legend-swatch" style="background:var(--violet)"></span>Thanh toán</div>
+            <div class="legend-item"><span class="legend-swatch" style="background:#E85D9C"></span>Dịch vụ</div>
+            <div class="legend-item"><span class="legend-swatch" style="background:#E8A25A"></span>Khác</div>
+          </div>
+        </div>
+      </div>
+      <div class="footnote">Trio Data · dữ liệu tài chính mô phỏng từ Shopee Escrow API (get_escrow_detail) — tháng 7/2026 dùng đúng số DT đơn thành công thật từ tab Overview Shop</div>
+    </section>
+
+    <!-- ===================== OVERVIEW SHOP ===================== -->
+    <section class="screen" id="screen-overview">
+      <div class="topbar">
+        <div><h1>Overview Shop</h1><div class="topbar-sub"><span class="live-dot"></span>Dữ liệu thật từ backend/data.db — seed 14 ngày</div></div>
+        <div class="topbar-actions">
+          <div class="period-selector" role="group" aria-label="Chọn mức thời gian">
+            <button class="period-btn" data-period="day" aria-pressed="true">Ngày</button>
+            <button class="period-btn" data-period="week" aria-pressed="false">Tuần</button>
+            <button class="period-btn" data-period="month" aria-pressed="false">Tháng</button>
+          </div>
+          <div class="range-pill">1/7 – 14/7</div>
+        </div>
+      </div>
+
+      <div class="notice" id="overview-notice" style="display:none;"></div>
+
+      <div class="stats">
+        <div class="tile"><div class="tile-label">Doanh thu</div><div class="tile-value" id="stat-revenue">–</div><span class="tile-delta" id="stat-revenue-delta">–</span></div>
+        <div class="tile"><div class="tile-label">Đơn hàng hoàn thành</div><div class="tile-value" id="stat-orders">–</div><span class="tile-delta" id="stat-orders-delta">–</span></div>
+        <div class="tile"><div class="tile-label">Tỷ lệ hủy / hoàn</div><div class="tile-value" id="stat-cancel">–</div><span class="tile-delta" id="stat-cancel-delta">–</span></div>
+        <div class="tile"><div class="tile-label">ROAS quảng cáo</div><div class="tile-value" id="stat-roas">–</div><span class="tile-delta" id="stat-roas-delta">–</span></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="card-head">
+          <div><div class="card-title">Xu hướng doanh thu</div><div class="card-caption" id="chart-caption">–</div></div>
+          <div class="legend"><div class="legend-item"><span class="legend-swatch" style="background:var(--accent)"></span>Doanh thu (đơn COMPLETED)</div></div>
+        </div>
+        <div class="chart-wrap" id="chart-wrap">
+          <div class="chart-callout" id="chart-callout"></div>
+          <svg viewBox="0 0 860 220" width="100%" height="220" preserveAspectRatio="none" role="img" aria-label="Biểu đồ doanh thu">
+            <defs>
+              <linearGradient id="revFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <g stroke="var(--line-soft)" stroke-width="1">
+              <line x1="0" y1="30" x2="860" y2="30"/><line x1="0" y1="80" x2="860" y2="80"/>
+              <line x1="0" y1="130" x2="860" y2="130"/><line x1="0" y1="180" x2="860" y2="180"/>
+            </g>
+            <path id="chart-fill" fill="url(#revFill)" d=""/>
+            <polyline id="chart-line" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+            <circle id="chart-endpoint" r="4.5" fill="var(--accent)" stroke="var(--paper-raised)" stroke-width="2"/>
+            <circle id="chart-anomaly-dot" r="5" fill="none" stroke="var(--negative)" stroke-width="2.5" style="display:none;"/>
+          </svg>
+          <div class="anomaly-note" id="anomaly-note" style="display:none;"></div>
+          <div class="empty-chart" id="empty-chart" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div class="forecast-card" id="forecast-card" style="display:none;">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div class="forecast-icon" id="forecast-icon">↗</div>
+          <div>
+            <div class="forecast-label" id="forecast-label">Dự báo doanh thu 7 ngày tới</div>
+            <div class="forecast-value" id="forecast-value">–</div>
+            <div class="forecast-caption" id="forecast-caption"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="panel">
+          <div class="card-head"><div class="card-title">Sản phẩm bán chạy (COMPLETED, toàn kỳ 14 ngày)</div></div>
+          <table>
+            <thead><tr><th>Sản phẩm</th><th class="num">Đã bán</th><th class="num">Doanh thu</th></tr></thead>
+            <tbody id="overview-top-products"></tbody>
+          </table>
+        </div>
+        <div class="stack">
+          <div class="panel">
+            <div class="card-head"><div class="card-title">Hiệu suất quảng cáo</div></div>
+            <div id="overview-ads"></div>
+          </div>
+          <div class="panel">
+            <div class="card-head"><div class="card-title">Sức khỏe shop</div></div>
+            <div class="health-grid" id="overview-health"></div>
+          </div>
+        </div>
+      </div>
+      <div class="footnote">Trio Data · shopee.vn/trioderma.official · số liệu tính từ app/analytics/ thật, không hardcode</div>
+    </section>
+
+    <!-- ===================== ORDERS ===================== -->
+    <section class="screen" id="screen-orders">
+      <div class="topbar"><div><h1>Orders</h1><div class="topbar-sub">14 ngày (1/7 – 14/7) · toàn bộ trạng thái</div></div></div>
+
+      <div class="stats" id="orders-stats"></div>
+
+      <div class="panel">
+        <div class="card-head"><div class="card-title">Phân bổ trạng thái đơn</div></div>
+        <div id="orders-status-breakdown"></div>
+      </div>
+
+      <div class="panel">
+        <div class="card-head"><div class="card-title">Đơn hàng gần nhất</div></div>
+        <table>
+          <thead><tr><th>Mã đơn</th><th>Khách</th><th>Trạng thái</th><th class="num">Giá trị</th><th>Thời gian đặt</th></tr></thead>
+          <tbody id="orders-recent-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== PRODUCTS ===================== -->
+    <section class="screen" id="screen-products">
+      <div class="topbar"><div><h1>Products</h1><div class="topbar-sub">8 sản phẩm · Trioderma Official</div></div></div>
+
+      <div class="panel">
+        <div class="card-head"><div class="card-title">Xếp hạng theo doanh thu (14 ngày, đơn COMPLETED)</div></div>
+        <table>
+          <thead><tr><th>Sản phẩm</th><th class="num">Đã bán</th><th class="num">Doanh thu</th></tr></thead>
+          <tbody id="products-full-table"></tbody>
+        </table>
+      </div>
+
+      <div class="row2">
+        <div class="panel">
+          <div class="card-head"><div class="card-title">⚠ Tồn kho thấp (&lt; 20 units)</div></div>
+          <div id="products-low-stock"></div>
+        </div>
+        <div class="panel">
+          <div class="card-head"><div class="card-title">⚠ Bán chậm (&lt; 10 units / 14 ngày)</div></div>
+          <div id="products-dead-stock"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ADS ===================== -->
+    <section class="screen" id="screen-ads">
+      <div class="topbar"><div><h1>Ads</h1><div class="topbar-sub">3 campaign · tổng 14 ngày</div></div></div>
+
+      <div class="panel">
+        <div class="card-head"><div class="card-title">Hiệu suất theo campaign</div></div>
+        <table>
+          <thead><tr><th>Campaign</th><th class="num">Impression</th><th class="num">Click</th><th class="num">CTR</th><th class="num">CPC</th><th class="num">Chi phí</th><th class="num">GMV</th><th class="num">ROAS</th></tr></thead>
+          <tbody id="ads-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== SHOP HEALTH ===================== -->
+    <section class="screen" id="screen-shop-health">
+      <div class="topbar"><div><h1>Shop Health</h1><div class="topbar-sub">Snapshot mới nhất — 14/7/2026</div></div></div>
+
+      <div class="stats" id="health-stats"></div>
+
+      <div class="panel">
+        <div class="card-head"><div class="card-title">Traffic & Followers</div></div>
+        <div class="health-grid" id="health-traffic"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+const REAL = {
+  "generatedFrom": "backend/data.db (seed 14 ngày 2026-07-01 -> 2026-07-14)",
+  "financialOverview": {
+    "dailySeries": [
+      {
+        "date": "2026-07-01",
+        "completedOrderRevenue": 14394900,
+        "grossRevenue": 16083687,
+        "netReceived": 12673945,
+        "estimatedAmount": 482511,
+        "feeFixed": 804184,
+        "feePayment": 337757,
+        "feeService": 176921,
+        "feeOther": 48251,
+        "voucher": 160837,
+        "shippingDiscount": 112586,
+        "refundAmount": -241255,
+        "returnShippingFee": 64335
+      },
+      {
+        "date": "2026-07-02",
+        "completedOrderRevenue": 14632500,
+        "grossRevenue": 16349162,
+        "netReceived": 12883140,
+        "estimatedAmount": 490475,
+        "feeFixed": 817458,
+        "feePayment": 343332,
+        "feeService": 179841,
+        "feeOther": 49047,
+        "voucher": 163492,
+        "shippingDiscount": 114444,
+        "refundAmount": -245237,
+        "returnShippingFee": 65397
+      },
+      {
+        "date": "2026-07-03",
+        "completedOrderRevenue": 11366200,
+        "grossRevenue": 12699665,
+        "netReceived": 10007336,
+        "estimatedAmount": 380990,
+        "feeFixed": 634983,
+        "feePayment": 266693,
+        "feeService": 139696,
+        "feeOther": 38099,
+        "voucher": 126997,
+        "shippingDiscount": 88898,
+        "refundAmount": -190495,
+        "returnShippingFee": 50799
+      },
+      {
+        "date": "2026-07-04",
+        "completedOrderRevenue": 20567700,
+        "grossRevenue": 22980670,
+        "netReceived": 18108768,
+        "estimatedAmount": 689420,
+        "feeFixed": 1149034,
+        "feePayment": 482594,
+        "feeService": 252787,
+        "feeOther": 68942,
+        "voucher": 229807,
+        "shippingDiscount": 160865,
+        "refundAmount": -344710,
+        "returnShippingFee": 91923
+      },
+      {
+        "date": "2026-07-05",
+        "completedOrderRevenue": 16856800,
+        "grossRevenue": 18834413,
+        "netReceived": 14841518,
+        "estimatedAmount": 565032,
+        "feeFixed": 941721,
+        "feePayment": 395523,
+        "feeService": 207179,
+        "feeOther": 56503,
+        "voucher": 188344,
+        "shippingDiscount": 131841,
+        "refundAmount": -282516,
+        "returnShippingFee": 75338
+      },
+      {
+        "date": "2026-07-06",
+        "completedOrderRevenue": 17078600,
+        "grossRevenue": 19082235,
+        "netReceived": 15036801,
+        "estimatedAmount": 572467,
+        "feeFixed": 954112,
+        "feePayment": 400727,
+        "feeService": 209905,
+        "feeOther": 57247,
+        "voucher": 190822,
+        "shippingDiscount": 133576,
+        "refundAmount": -286234,
+        "returnShippingFee": 76329
+      },
+      {
+        "date": "2026-07-07",
+        "completedOrderRevenue": 13747200,
+        "grossRevenue": 15360000,
+        "netReceived": 12103680,
+        "estimatedAmount": 460800,
+        "feeFixed": 768000,
+        "feePayment": 322560,
+        "feeService": 168960,
+        "feeOther": 46080,
+        "voucher": 153600,
+        "shippingDiscount": 107520,
+        "refundAmount": -230400,
+        "returnShippingFee": 61440
+      },
+      {
+        "date": "2026-07-08",
+        "completedOrderRevenue": 17354600,
+        "grossRevenue": 19390615,
+        "netReceived": 15279804,
+        "estimatedAmount": 581718,
+        "feeFixed": 969531,
+        "feePayment": 407203,
+        "feeService": 213297,
+        "feeOther": 58172,
+        "voucher": 193906,
+        "shippingDiscount": 135734,
+        "refundAmount": -290859,
+        "returnShippingFee": 77562
+      },
+      {
+        "date": "2026-07-09",
+        "completedOrderRevenue": 12017900,
+        "grossRevenue": 13427821,
+        "netReceived": 10581123,
+        "estimatedAmount": 402835,
+        "feeFixed": 671391,
+        "feePayment": 281984,
+        "feeService": 147706,
+        "feeOther": 40283,
+        "voucher": 134278,
+        "shippingDiscount": 93995,
+        "refundAmount": -201417,
+        "returnShippingFee": 53711
+      },
+      {
+        "date": "2026-07-10",
+        "completedOrderRevenue": 13471200,
+        "grossRevenue": 15051620,
+        "netReceived": 11860677,
+        "estimatedAmount": 451549,
+        "feeFixed": 752581,
+        "feePayment": 316084,
+        "feeService": 165568,
+        "feeOther": 45155,
+        "voucher": 150516,
+        "shippingDiscount": 105361,
+        "refundAmount": -225774,
+        "returnShippingFee": 60206
+      },
+      {
+        "date": "2026-07-11",
+        "completedOrderRevenue": 18452300,
+        "grossRevenue": 20617095,
+        "netReceived": 16246271,
+        "estimatedAmount": 618513,
+        "feeFixed": 1030855,
+        "feePayment": 432959,
+        "feeService": 226788,
+        "feeOther": 61851,
+        "voucher": 206171,
+        "shippingDiscount": 144320,
+        "refundAmount": -309256,
+        "returnShippingFee": 82468
+      },
+      {
+        "date": "2026-07-12",
+        "completedOrderRevenue": 17963000,
+        "grossRevenue": 20070391,
+        "netReceived": 15815468,
+        "estimatedAmount": 602112,
+        "feeFixed": 1003520,
+        "feePayment": 421478,
+        "feeService": 220774,
+        "feeOther": 60211,
+        "voucher": 200704,
+        "shippingDiscount": 140493,
+        "refundAmount": -301056,
+        "returnShippingFee": 80282
+      },
+      {
+        "date": "2026-07-13",
+        "completedOrderRevenue": 56824200,
+        "grossRevenue": 63490726,
+        "netReceived": 50030692,
+        "estimatedAmount": 1904722,
+        "feeFixed": 3174536,
+        "feePayment": 1333305,
+        "feeService": 698398,
+        "feeOther": 190472,
+        "voucher": 634907,
+        "shippingDiscount": 444435,
+        "refundAmount": -952361,
+        "returnShippingFee": 253963
+      },
+      {
+        "date": "2026-07-14",
+        "completedOrderRevenue": 11041900,
+        "grossRevenue": 12337318,
+        "netReceived": 9721807,
+        "estimatedAmount": 370120,
+        "feeFixed": 616866,
+        "feePayment": 259084,
+        "feeService": 135711,
+        "feeOther": 37012,
+        "voucher": 123373,
+        "shippingDiscount": 86361,
+        "refundAmount": -185060,
+        "returnShippingFee": 49349
+      }
+    ],
+    "monthlySeries": [
+      {
+        "month": "2025-08-01",
+        "completedOrderRevenue": 324872000.0,
+        "netReceived": 290742000.0,
+        "grossRevenue": 354505000.0,
+        "estimatedAmount": 5670000.0,
+        "feeRatio": 0.0833,
+        "feeFixed": 17000000.0,
+        "feePayment": 7650000.0,
+        "feeService": 3668000.0,
+        "feeOther": 1216000.0,
+        "voucher": 2829000.0,
+        "shippingDiscount": 3010000.0,
+        "refundAmount": -3273000.0,
+        "returnShippingFee": 1504000.0,
+        "isPartial": false
+      },
+      {
+        "month": "2025-09-01",
+        "completedOrderRevenue": 312388000.0,
+        "netReceived": 274067000.0,
+        "grossRevenue": 343705000.0,
+        "estimatedAmount": 5818000.0,
+        "feeRatio": 0.0852,
+        "feeFixed": 17310000.0,
+        "feePayment": 6991000.0,
+        "feeService": 3888000.0,
+        "feeOther": 1081000.0,
+        "voucher": 2893000.0,
+        "shippingDiscount": 2259000.0,
+        "refundAmount": -6444000.0,
+        "returnShippingFee": 1973000.0,
+        "isPartial": false
+      },
+      {
+        "month": "2025-10-01",
+        "completedOrderRevenue": 321139000.0,
+        "netReceived": 281583000.0,
+        "grossRevenue": 346883000.0,
+        "estimatedAmount": 4782000.0,
+        "feeRatio": 0.0868,
+        "feeFixed": 17946000.0,
+        "feePayment": 7435000.0,
+        "feeService": 3650000.0,
+        "feeOther": 1093000.0,
+        "voucher": 4840000.0,
+        "shippingDiscount": 1616000.0,
+        "refundAmount": -5284000.0,
+        "returnShippingFee": 924000.0,
+        "isPartial": false
+      },
+      {
+        "month": "2025-11-01",
+        "completedOrderRevenue": 515756000.0,
+        "netReceived": 454469000.0,
+        "grossRevenue": 593799000.0,
+        "estimatedAmount": 7160000.0,
+        "feeRatio": 0.0853,
+        "feeFixed": 29371000.0,
+        "feePayment": 12857000.0,
+        "feeService": 6414000.0,
+        "feeOther": 1988000.0,
+        "voucher": 5860000.0,
+        "shippingDiscount": 3180000.0,
+        "refundAmount": -6385000.0,
+        "returnShippingFee": 1592000.0,
+        "isPartial": false
+      },
+      {
+        "month": "2025-12-01",
+        "completedOrderRevenue": 477824000.0,
+        "netReceived": 422944000.0,
+        "grossRevenue": 546919000.0,
+        "estimatedAmount": 7288000.0,
+        "feeRatio": 0.0855,
+        "feeFixed": 26837000.0,
+        "feePayment": 11675000.0,
+        "feeService": 6598000.0,
+        "feeOther": 1640000.0,
+        "voucher": 4642000.0,
+        "shippingDiscount": 2979000.0,
+        "refundAmount": -4524000.0,
+        "returnShippingFee": 1943000.0,
+        "isPartial": false
+      },
+      {
+        "month": "2026-01-01",
+        "completedOrderRevenue": 342562000.0,
+        "netReceived": 300596000.0,
+        "grossRevenue": 377570000.0,
+        "estimatedAmount": 5434000.0,
+        "feeRatio": 0.0846,
+        "feeFixed": 19626000.0,
+        "feePayment": 7642000.0,
+        "feeService": 3755000.0,
+        "feeOther": 909000.0,
+        "voucher": 4825000.0,
+        "shippingDiscount": 2140000.0,
+        "refundAmount": -5529000.0,
+        "returnShippingFee": 1820000.0,
+        "isPartial": false
+      },
+      {
+        "month": "2026-02-01",
+        "completedOrderRevenue": 360191000.0,
+        "netReceived": 319851000.0,
+        "grossRevenue": 408327000.0,
+        "estimatedAmount": 5157000.0,
+        "feeRatio": 0.0835,
+        "feeFixed": 19408000.0,
+        "feePayment": 8631000.0,
+        "feeService": 4691000.0,
+        "feeOther": 1354000.0,
+        "voucher": 3013000.0,
+        "shippingDiscount": 2815000.0,
+        "refundAmount": -5188000.0,
+        "returnShippingFee": 870000.0,
+        "isPartial": false
+      },
+      {
+        "month": "2026-03-01",
+        "completedOrderRevenue": 375913000.0,
+        "netReceived": 327168000.0,
+        "grossRevenue": 426997000.0,
+        "estimatedAmount": 6727000.0,
+        "feeRatio": 0.0875,
+        "feeFixed": 22353000.0,
+        "feePayment": 8533000.0,
+        "feeService": 4861000.0,
+        "feeOther": 1600000.0,
+        "voucher": 3113000.0,
+        "shippingDiscount": 2072000.0,
+        "refundAmount": -8138000.0,
+        "returnShippingFee": 2219000.0,
+        "isPartial": false
+      },
+      {
+        "month": "2026-04-01",
+        "completedOrderRevenue": 392641000.0,
+        "netReceived": 348856000.0,
+        "grossRevenue": 450508000.0,
+        "estimatedAmount": 5964000.0,
+        "feeRatio": 0.0821,
+        "feeFixed": 21479000.0,
+        "feePayment": 9334000.0,
+        "feeService": 4632000.0,
+        "feeOther": 1525000.0,
+        "voucher": 2792000.0,
+        "shippingDiscount": 4276000.0,
+        "refundAmount": -7145000.0,
+        "returnShippingFee": 1154000.0,
+        "isPartial": false
+      },
+      {
+        "month": "2026-05-01",
+        "completedOrderRevenue": 413839000.0,
+        "netReceived": 363287000.0,
+        "grossRevenue": 465184000.0,
+        "estimatedAmount": 6494000.0,
+        "feeRatio": 0.0864,
+        "feeFixed": 23693000.0,
+        "feePayment": 9641000.0,
+        "feeService": 5584000.0,
+        "feeOther": 1287000.0,
+        "voucher": 5652000.0,
+        "shippingDiscount": 4097000.0,
+        "refundAmount": -6557000.0,
+        "returnShippingFee": 2235000.0,
+        "isPartial": false
+      },
+      {
+        "month": "2026-06-01",
+        "completedOrderRevenue": 468043000.0,
+        "netReceived": 410024000.0,
+        "grossRevenue": 529688000.0,
+        "estimatedAmount": 8132000.0,
+        "feeRatio": 0.0864,
+        "feeFixed": 27066000.0,
+        "feePayment": 11445000.0,
+        "feeService": 5594000.0,
+        "feeOther": 1684000.0,
+        "voucher": 4529000.0,
+        "shippingDiscount": 4068000.0,
+        "refundAmount": -9502000.0,
+        "returnShippingFee": 2267000.0,
+        "isPartial": false
+      },
+      {
+        "month": "2026-07-01",
+        "completedOrderRevenue": 255769000.0,
+        "netReceived": 204616000.0,
+        "grossRevenue": 290583000.0,
+        "estimatedAmount": 26357000.0,
+        "feeRatio": 0.1465,
+        "feeFixed": 24684000.0,
+        "feePayment": 10811000.0,
+        "feeService": 5208000.0,
+        "feeOther": 1860000.0,
+        "voucher": 3051000.0,
+        "shippingDiscount": 2045000.0,
+        "refundAmount": -5514000.0,
+        "returnShippingFee": 2070000.0,
+        "isPartial": true
+      }
+    ]
+  },
+  "day": {
+    "revenue": {
+      "current": 11041900.0,
+      "previous": 56824200.0,
+      "growthRate": -0.805683142041595
+    },
+    "orders": {
+      "current": 25.0,
+      "previous": 110.0,
+      "growthRate": -0.7727272727272727
+    },
+    "cancelRate": {
+      "current": 0.061224489795918366,
+      "previous": 0.145985401459854
+    },
+    "roas": {
+      "current": 6.12,
+      "previous": 6.36
+    },
+    "anomalies": [
+      {
+        "date": "2026-07-13",
+        "value": 56824200.0,
+        "isAnomaly": true,
+        "reason": "Lệch 41097800 so với trung bình 7 ngày (15726400)"
+      }
+    ],
+    "anomalyWindowNote": "Cửa sổ 7 ngày (không phải 14) vì lịch sử hiện chỉ có 14 ngày"
+  },
+  "week": {
+    "revenue": {
+      "current": 147125100.0,
+      "previous": 108643900.0,
+      "growthRate": 0.3541956796469935
+    },
+    "orders": {
+      "current": 305.0,
+      "previous": 255.0,
+      "growthRate": 0.19607843137254902
+    },
+    "cancelRate": {
+      "current": 0.1291139240506329,
+      "previous": 0.1167192429022082
+    },
+    "roas": {
+      "current": 6.24,
+      "previous": 6.16
+    },
+    "forecast": {
+      "insufficientData": false,
+      "forecast": [
+        {
+          "date": "2026-07-15",
+          "value": 25465594.51
+        },
+        {
+          "date": "2026-07-16",
+          "value": 26425111.87
+        },
+        {
+          "date": "2026-07-17",
+          "value": 27384629.23
+        },
+        {
+          "date": "2026-07-18",
+          "value": 28344146.59
+        },
+        {
+          "date": "2026-07-19",
+          "value": 29303663.96
+        },
+        {
+          "date": "2026-07-20",
+          "value": 30263181.32
+        },
+        {
+          "date": "2026-07-21",
+          "value": 31222698.68
+        }
+      ]
+    }
+  },
+  "month": {
+    "revenueTotal": 255769000.0,
+    "growthAvailable": false,
+    "growthNote": "Chưa có dữ liệu tháng 6 để so sánh — mới seed từ 1/7",
+    "forecastAvailable": false,
+    "forecastNote": "Cần >= 60 ngày lịch sử cho dự báo Tháng (hiện có 14 ngày)"
+  },
+  "revenueDailySeries": [
+    {
+      "date": "2026-07-01",
+      "value": 14394900.0
+    },
+    {
+      "date": "2026-07-02",
+      "value": 14632500.0
+    },
+    {
+      "date": "2026-07-03",
+      "value": 11366200.0
+    },
+    {
+      "date": "2026-07-04",
+      "value": 20567700.0
+    },
+    {
+      "date": "2026-07-05",
+      "value": 16856800.0
+    },
+    {
+      "date": "2026-07-06",
+      "value": 17078600.0
+    },
+    {
+      "date": "2026-07-07",
+      "value": 13747200.0
+    },
+    {
+      "date": "2026-07-08",
+      "value": 17354600.0
+    },
+    {
+      "date": "2026-07-09",
+      "value": 12017900.0
+    },
+    {
+      "date": "2026-07-10",
+      "value": 13471200.0
+    },
+    {
+      "date": "2026-07-11",
+      "value": 18452300.0
+    },
+    {
+      "date": "2026-07-12",
+      "value": 17963000.0
+    },
+    {
+      "date": "2026-07-13",
+      "value": 56824200.0
+    },
+    {
+      "date": "2026-07-14",
+      "value": 11041900.0
+    }
+  ],
+  "dayChart": [
+    {
+      "period": "2026-07-01",
+      "total_amount": 14394900.0
+    },
+    {
+      "period": "2026-07-02",
+      "total_amount": 14632500.0
+    },
+    {
+      "period": "2026-07-03",
+      "total_amount": 11366200.0
+    },
+    {
+      "period": "2026-07-04",
+      "total_amount": 20567700.0
+    },
+    {
+      "period": "2026-07-05",
+      "total_amount": 16856800.0
+    },
+    {
+      "period": "2026-07-06",
+      "total_amount": 17078600.0
+    },
+    {
+      "period": "2026-07-07",
+      "total_amount": 13747200.0
+    },
+    {
+      "period": "2026-07-08",
+      "total_amount": 17354600.0
+    },
+    {
+      "period": "2026-07-09",
+      "total_amount": 12017900.0
+    },
+    {
+      "period": "2026-07-10",
+      "total_amount": 13471200.0
+    },
+    {
+      "period": "2026-07-11",
+      "total_amount": 18452300.0
+    },
+    {
+      "period": "2026-07-12",
+      "total_amount": 17963000.0
+    },
+    {
+      "period": "2026-07-13",
+      "total_amount": 56824200.0
+    },
+    {
+      "period": "2026-07-14",
+      "total_amount": 11041900.0
+    }
+  ],
+  "weekChart": [
+    {
+      "period": "2026-06-29",
+      "total_amount": 77818100.0
+    },
+    {
+      "period": "2026-07-06",
+      "total_amount": 110084800.0
+    },
+    {
+      "period": "2026-07-13",
+      "total_amount": 67866100.0
+    }
+  ],
+  "topProducts": [
+    {
+      "item_id": 900001,
+      "item_name": "Serum Trị Mụn Niacinamide 10%",
+      "units": 363,
+      "revenue": 97156100.0
+    },
+    {
+      "item_id": 900002,
+      "item_name": "Kem Chống Nắng Nâng Tone SPF50+",
+      "units": 320,
+      "revenue": 58718400.0
+    },
+    {
+      "item_id": 900003,
+      "item_name": "Sữa Rửa Mặt Sạch Sâu Kiềm Dầu",
+      "units": 239,
+      "revenue": 32650300.0
+    },
+    {
+      "item_id": 900004,
+      "item_name": "Toner Cân Bằng Da Không Cồn",
+      "units": 162,
+      "revenue": 25080200.0
+    },
+    {
+      "item_id": 900005,
+      "item_name": "Kem Dưỡng Ẩm Phục Hồi Da",
+      "units": 101,
+      "revenue": 20783600.0
+    },
+    {
+      "item_id": 900006,
+      "item_name": "Serum Vitamin C Sáng Da",
+      "units": 69,
+      "revenue": 20023600.0
+    },
+    {
+      "item_id": 900007,
+      "item_name": "Mặt Nạ Đất Sét Thải Độc",
+      "units": 13,
+      "revenue": 1080900.0
+    },
+    {
+      "item_id": 900008,
+      "item_name": "Xịt Khoáng Cấp Ẩm",
+      "units": 4,
+      "revenue": 275900.0
+    }
+  ],
+  "lowStockProducts": [
+    {
+      "item_name": "Xịt Khoáng Cấp Ẩm",
+      "total_available_stock": 8
+    }
+  ],
+  "deadStockProducts": [
+    {
+      "item_name": "Xịt Khoáng Cấp Ẩm",
+      "total_available_stock": 8
+    }
+  ],
+  "adsCampaigns": [
+    {
+      "campaign_id": "cmp_001",
+      "campaign_name": "Search Ads · Serum Trị Mụn",
+      "impression": 80725,
+      "click": 2222,
+      "expense": 8598700.0,
+      "gmv": 63072600.0,
+      "ctr": 0.0275,
+      "cpc": 3869.802,
+      "roas": 7.3351
+    },
+    {
+      "campaign_id": "cmp_002",
+      "campaign_name": "Discovery Ads · Kem Chống Nắng",
+      "impression": 120672,
+      "click": 2673,
+      "expense": 7873900.0,
+      "gmv": 48646300.0,
+      "ctr": 0.0222,
+      "cpc": 2945.7164,
+      "roas": 6.1782
+    },
+    {
+      "campaign_id": "cmp_003",
+      "campaign_name": "Shop Ads · Bộ Dưỡng Da Mới",
+      "impression": 47805,
+      "click": 786,
+      "expense": 2867300.0,
+      "gmv": 8177100.0,
+      "ctr": 0.0164,
+      "cpc": 3647.9644,
+      "roas": 2.8518
+    }
+  ],
+  "shopHealth": {
+    "rating": 4.86,
+    "ratingCount": 5881,
+    "penaltyPoints": 1,
+    "lateShipmentRate": 0.054,
+    "cancellationRate": 0.05,
+    "chatResponseRate": 0.931,
+    "shopVisitsLatest": 1778,
+    "followersTotal": 22475
+  },
+  "ordersScreen": {
+    "statusCounts": {
+      "COMPLETED": 560,
+      "CANCELLED": 67,
+      "SHIPPED": 51,
+      "IN_CANCEL": 21,
+      "READY_TO_SHIP": 10,
+      "UNPAID": 3
+    },
+    "avgProcessingHours": 44.8,
+    "onTimeShipmentRate": 0.5434,
+    "returnRate": 0.0323,
+    "recentOrders": [
+      {
+        "order_sn": "TD2607140008",
+        "buyer_id": "BUYER0056",
+        "order_status": "SHIPPED",
+        "total_amount": 162000.0,
+        "create_time": "2026-07-14 23:38:51.830069"
+      },
+      {
+        "order_sn": "TD2607140047",
+        "buyer_id": "BUYER0051",
+        "order_status": "SHIPPED",
+        "total_amount": 313200.0,
+        "create_time": "2026-07-14 23:21:43.525269"
+      },
+      {
+        "order_sn": "TD2607140018",
+        "buyer_id": "BUYER0101",
+        "order_status": "READY_TO_SHIP",
+        "total_amount": 177100.0,
+        "create_time": "2026-07-14 23:18:22.922838"
+      },
+      {
+        "order_sn": "TD2607140013",
+        "buyer_id": "BUYER0179",
+        "order_status": "COMPLETED",
+        "total_amount": 270200.0,
+        "create_time": "2026-07-14 22:22:40.593236"
+      },
+      {
+        "order_sn": "TD2607140030",
+        "buyer_id": "BUYER0045",
+        "order_status": "SHIPPED",
+        "total_amount": 847500.0,
+        "create_time": "2026-07-14 22:00:21.270013"
+      },
+      {
+        "order_sn": "TD2607140007",
+        "buyer_id": "BUYER0046",
+        "order_status": "READY_TO_SHIP",
+        "total_amount": 140900.0,
+        "create_time": "2026-07-14 21:56:54.656441"
+      },
+      {
+        "order_sn": "TD2607140010",
+        "buyer_id": "BUYER0118",
+        "order_status": "COMPLETED",
+        "total_amount": 459900.0,
+        "create_time": "2026-07-14 21:56:09.218609"
+      },
+      {
+        "order_sn": "TD2607140041",
+        "buyer_id": "BUYER0157",
+        "order_status": "COMPLETED",
+        "total_amount": 263800.0,
+        "create_time": "2026-07-14 20:07:21.498983"
+      },
+      {
+        "order_sn": "TD2607140005",
+        "buyer_id": "BUYER0017",
+        "order_status": "COMPLETED",
+        "total_amount": 371200.0,
+        "create_time": "2026-07-14 19:47:46.982162"
+      },
+      {
+        "order_sn": "TD2607140028",
+        "buyer_id": "BUYER0048",
+        "order_status": "COMPLETED",
+        "total_amount": 858900.0,
+        "create_time": "2026-07-14 19:01:24.802741"
+      }
+    ]
+  }
+};
+
+function money(n) {
+  if (n === null || n === undefined) return "N/A";
+  const abs = Math.abs(n);
+  if (abs >= 1_000_000) return "₫" + (n/1_000_000).toFixed(abs < 100_000_000 ? 1 : 0) + "tr";
+  if (abs >= 1_000) return "₫" + Math.round(n/1_000) + "K";
+  return "₫" + Math.round(n);
+}
+function pct(n, digits) {
+  if (n === null || n === undefined) return "N/A";
+  digits = digits === undefined ? 1 : digits;
+  const sign = n >= 0 ? "+" : "";
+  return sign + (n*100).toFixed(digits) + "%";
+}
+function ratePct(n, digits) {
+  if (n === null || n === undefined) return "N/A";
+  digits = digits === undefined ? 1 : digits;
+  return (n*100).toFixed(digits) + "%";
+}
+function deltaClass(rate, goodDirection) {
+  // goodDirection: "up" nghĩa là tăng = tốt (doanh thu/đơn/roas). "down" nghĩa là giảm = tốt (cancel rate).
+  if (rate === null || rate === undefined) return "flat";
+  const isUp = rate >= 0;
+  if (goodDirection === "up") return isUp ? "pos" : "neg";
+  return isUp ? "neg" : "pos"; // goodDirection down: tăng là xấu
+}
+
+/* ---------- Navigation ---------- */
+document.querySelectorAll(".nav-item").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById("screen-" + btn.dataset.screen).classList.add("active");
+  });
+});
+
+/* ---------- Chart helpers (scale động theo data thật) ---------- */
+function pointsFromSeries(series, valueKey, width, height, padTop, padBottom) {
+  width = width || 860; height = height || 220; padTop = padTop === undefined ? 20 : padTop; padBottom = padBottom === undefined ? 16 : padBottom;
+  const values = series.map(d => d[valueKey]);
+  const min = Math.min(0, ...values);
+  const max = Math.max(...values);
+  const range = (max - min) || 1;
+  const n = series.length;
+  return series.map((d, i) => {
+    const x = n === 1 ? width/2 : (i/(n-1))*width;
+    const y = height - padBottom - ((d[valueKey]-min)/range)*(height-padTop-padBottom);
+    return [Math.round(x), Math.round(y)];
+  });
+}
+function toPointsStr(pts) { return pts.map(p => p.join(",")).join(" "); }
+function toFillPath(pts, height) {
+  height = height || 220;
+  const first = pts[0], last = pts[pts.length-1];
+  const line = pts.map((p,i) => (i===0?"M":"L")+p.join(",")).join(" ");
+  return `${line} L${last[0]},${height} L${first[0]},${height} Z`;
+}
+
+/* ---------- Overview: render theo granularity ---------- */
+function renderOverview(period) {
+  const notice = document.getElementById("overview-notice");
+  notice.style.display = "none";
+
+  let revenue, orders, cancel, roas, chartSeries, chartCaption, calloutDate, calloutText, forecastData;
+
+  if (period === "day") {
+    revenue = REAL.day.revenue; orders = REAL.day.orders; cancel = REAL.day.cancelRate; roas = REAL.day.roas;
+    chartSeries = REAL.dayChart.map(d => ({ date: d.period, value: d.total_amount }));
+    chartCaption = "14 ngày gần nhất (1/7–14/7) · nguồn: orders COMPLETED";
+    calloutDate = "Hôm nay (14/7)"; calloutText = money(revenue.current) + " · " + Math.round(orders.current) + " đơn";
+    forecastData = { visible: false };
+    if (revenue.growthRate !== null && revenue.growthRate < -0.3) {
+      notice.style.display = "flex";
+      notice.innerHTML = "<span>⚠</span><div><b>Lưu ý:</b> hôm qua (13/7) có ngày bất thường (flash sale, xem chấm đỏ trên biểu đồ) — so sánh \"hôm nay vs hôm qua\" vì vậy chênh lệch rất lớn, không phản ánh xu hướng thường ngày.</div>";
+    }
+  } else if (period === "week") {
+    revenue = REAL.week.revenue; orders = REAL.week.orders; cancel = REAL.week.cancelRate; roas = REAL.week.roas;
+    chartSeries = REAL.weekChart.map(d => ({ date: d.period, value: d.total_amount }));
+    chartCaption = "3 tuần lịch (ISO, có thể là tuần chưa trọn) · nguồn: orders COMPLETED";
+    calloutDate = "7 ngày gần nhất"; calloutText = money(revenue.current) + " · " + Math.round(orders.current) + " đơn";
+    forecastData = REAL.week.forecast.insufficientData ? { visible: true, insufficient: true } : {
+      visible: true, insufficient: false, icon: "↗",
+      label: "Dự báo doanh thu 7 ngày tới (hồi quy tuyến tính trên 14 ngày)",
+      value: money(REAL.week.forecast.forecast.reduce((s,f) => s+f.value, 0)) + " tổng 7 ngày",
+      caption: REAL.week.forecast.forecast.map(f => f.date.slice(5) + ": " + money(f.value)).join("  ·  "),
+    };
+  } else {
+    revenue = { current: REAL.month.revenueTotal, previous: null, growthRate: null };
+    orders = { current: null, previous: null, growthRate: null };
+    cancel = { current: null, previous: null }; roas = { current: null, previous: null };
+    chartSeries = [];
+    chartCaption = "Chỉ có 1 tháng dữ liệu (7/2026)";
+    calloutDate = ""; calloutText = "";
+    forecastData = { visible: true, insufficient: true, note: REAL.month.forecastNote };
+    notice.style.display = "flex";
+    notice.innerHTML = `<span>ℹ</span><div><b>Chưa đủ dữ liệu Tháng:</b> ${REAL.month.growthNote}. ${REAL.month.forecastNote}.</div>`;
+  }
+
+  document.getElementById("stat-revenue").innerHTML = money(revenue.current);
+  document.getElementById("stat-revenue-delta").textContent = revenue.growthRate === null ? "Chưa có kỳ trước để so sánh" : pct(revenue.growthRate);
+  document.getElementById("stat-revenue-delta").className = "tile-delta " + deltaClass(revenue.growthRate, "up");
+
+  document.getElementById("stat-orders").innerHTML = orders.current === null ? "N/A" : Math.round(orders.current);
+  document.getElementById("stat-orders-delta").textContent = orders.growthRate === null ? "N/A" : pct(orders.growthRate);
+  document.getElementById("stat-orders-delta").className = "tile-delta " + deltaClass(orders.growthRate, "up");
+
+  document.getElementById("stat-cancel").innerHTML = cancel.current === null ? "N/A" : ratePct(cancel.current);
+  const cancelDelta = (cancel.current !== null && cancel.previous !== null) ? (cancel.current - cancel.previous) : null;
+  document.getElementById("stat-cancel-delta").textContent = cancelDelta === null ? "N/A" : (cancelDelta>=0?"+":"") + (cancelDelta*100).toFixed(1) + " điểm";
+  document.getElementById("stat-cancel-delta").className = "tile-delta " + deltaClass(cancelDelta, "down");
+
+  document.getElementById("stat-roas").innerHTML = roas.current === null ? "N/A" : roas.current.toFixed(2) + "<small>×</small>";
+  const roasDelta = (roas.current !== null && roas.previous) ? (roas.current - roas.previous)/roas.previous : null;
+  document.getElementById("stat-roas-delta").textContent = roasDelta === null ? "N/A" : pct(roasDelta);
+  document.getElementById("stat-roas-delta").className = "tile-delta " + deltaClass(roasDelta, "up");
+
+  document.getElementById("chart-caption").textContent = chartCaption;
+
+  const emptyChart = document.getElementById("empty-chart");
+  const chartWrap = document.getElementById("chart-wrap");
+  if (chartSeries.length === 0) {
+    chartWrap.querySelector("svg").style.display = "none";
+    document.getElementById("chart-callout").style.display = "none";
+    emptyChart.style.display = "flex";
+    emptyChart.textContent = "Chưa đủ dữ liệu để vẽ trend theo Tháng — cần ít nhất 2 tháng lịch sử.";
+  } else {
+    chartWrap.querySelector("svg").style.display = "";
+    document.getElementById("chart-callout").style.display = "";
+    emptyChart.style.display = "none";
+    document.getElementById("chart-callout").innerHTML = `<span class="cdate">${calloutDate}</span>${calloutText}`;
+
+    const pts = pointsFromSeries(chartSeries, "value");
+    document.getElementById("chart-line").setAttribute("points", toPointsStr(pts));
+    document.getElementById("chart-fill").setAttribute("d", toFillPath(pts));
+    const last = pts[pts.length-1];
+    document.getElementById("chart-endpoint").setAttribute("cx", last[0]);
+    document.getElementById("chart-endpoint").setAttribute("cy", last[1]);
+
+    const anomalyDot = document.getElementById("chart-anomaly-dot");
+    const anomalyNote = document.getElementById("anomaly-note");
+    const anomalyIdx = period === "day" ? chartSeries.findIndex(d => REAL.day.anomalies.some(a => a.date === d.date)) : -1;
+    if (anomalyIdx >= 0) {
+      const [ax, ay] = pts[anomalyIdx];
+      anomalyDot.setAttribute("cx", ax); anomalyDot.setAttribute("cy", ay); anomalyDot.style.display = "";
+      anomalyNote.style.display = ""; anomalyNote.style.left = (ax/860*100)+"%"; anomalyNote.style.top = ay+"px";
+      anomalyNote.textContent = REAL.day.anomalies[0].date.slice(5) + ": " + REAL.day.anomalies[0].reason;
+    } else {
+      anomalyDot.style.display = "none"; anomalyNote.style.display = "none";
+    }
+  }
+
+  const forecastCard = document.getElementById("forecast-card");
+  if (!forecastData.visible) {
+    forecastCard.style.display = "none";
+  } else {
+    forecastCard.style.display = "flex";
+    forecastCard.classList.toggle("insufficient", !!forecastData.insufficient);
+    if (forecastData.insufficient) {
+      document.getElementById("forecast-icon").textContent = "⏳";
+      document.getElementById("forecast-label").textContent = "Dự báo chưa khả dụng";
+      document.getElementById("forecast-value").textContent = "Cần thêm dữ liệu lịch sử";
+      document.getElementById("forecast-value").style.color = "var(--ink-faint)";
+      document.getElementById("forecast-caption").textContent = forecastData.note || REAL.week.forecast.insufficientDataNote || "";
+    } else {
+      document.getElementById("forecast-icon").textContent = forecastData.icon;
+      document.getElementById("forecast-label").textContent = forecastData.label;
+      document.getElementById("forecast-value").textContent = forecastData.value;
+      document.getElementById("forecast-value").style.color = "var(--violet)";
+      document.getElementById("forecast-caption").textContent = forecastData.caption;
+    }
+  }
+
+  document.querySelectorAll(".period-btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.period === period ? "true" : "false"));
+}
+
+document.querySelectorAll(".period-btn").forEach(btn => btn.addEventListener("click", () => renderOverview(btn.dataset.period)));
+
+/* ---------- Overview: bảng top sản phẩm + ads + health (dùng chung, không đổi theo granularity trong bản demo này) ---------- */
+function renderOverviewSideData() {
+  const maxRev = Math.max(...REAL.topProducts.map(p => p.revenue));
+  document.getElementById("overview-top-products").innerHTML = REAL.topProducts.slice(0,5).map(p => `
+    <tr><td><div class="prod-name">${p.item_name}</div></td>
+    <td class="num"><span class="bar-track"><span class="bar-fill" style="width:${Math.round(p.revenue/maxRev*100)}%"></span></span>${p.units}</td>
+    <td class="num">${money(p.revenue)}</td></tr>`).join("");
+
+  document.getElementById("overview-ads").innerHTML = REAL.adsCampaigns.map(c => `
+    <div class="campaign-row">
+      <div><div class="campaign-name">${c.campaign_name}</div><div class="campaign-meta">Chi ${money(c.expense)} · GMV ${money(c.gmv)}</div></div>
+      <span class="roas-chip ${c.roas >= 5 ? 'good' : 'warn'}">${c.roas.toFixed(1)}×</span>
+    </div>`).join("");
+
+  const h = REAL.shopHealth;
+  document.getElementById("overview-health").innerHTML = `
+    <div class="health-item"><div class="health-val">${h.rating}</div><div class="health-lbl">Đánh giá</div></div>
+    <div class="health-item"><div class="health-val">${ratePct(1-h.lateShipmentRate,0)}</div><div class="health-lbl">Giao đúng hẹn</div></div>
+    <div class="health-item"><div class="health-val">${h.penaltyPoints}</div><div class="health-lbl">Điểm phạt</div></div>`;
+
+  document.getElementById("sidebar-rating").textContent = h.rating;
+  document.getElementById("sidebar-rating-count").textContent = (h.ratingCount/1000).toFixed(1) + "k";
+}
+
+/* ---------- Financial Overview screen ---------- */
+function finCard(label, value, deltaRate) {
+  const deltaTxt = deltaRate === null || deltaRate === undefined ? "N/A" : pct(deltaRate);
+  const cls = deltaRate === null || deltaRate === undefined ? "flat" : (deltaRate >= 0 ? "pos" : "neg");
+  return `<div class="fin-card"><div class="fin-card-label">${label}</div>
+    <div class="fin-card-value">${money(value)}</div>
+    <div class="fin-card-delta ${cls}">${deltaTxt}</div></div>`;
+}
+
+function monthLabel(m) { const [y,mo] = m.split("-"); return "T" + parseInt(mo) + "/" + y.slice(2); }
+
+function niceAxisSteps(max, stepCount) {
+  // Trả (stepCount+1) mốc từ 0 đến >=max, làm tròn đẹp
+  const rawStep = max / stepCount;
+  const magnitude = Math.pow(10, Math.floor(Math.log10(rawStep || 1)));
+  const niceStep = Math.ceil(rawStep / magnitude) * magnitude;
+  const steps = [];
+  for (let i = 0; i <= stepCount; i++) steps.push(niceStep * i);
+  return steps;
+}
+
+function dayLabel(d) { const [y,mo,day] = d.split("-"); return day + "/" + mo; }
+
+function renderMiniLineChart(svgId, axisElId, months, seriesDefs, labelFn) {
+  // seriesDefs: [{ key, color, label }] — mỗi key là field trong mỗi phần tử months[]
+  // labelFn: (item) => string — mặc định dùng monthLabel(item.month), truyền dayLabel(item.date) cho chart theo ngày
+  labelFn = labelFn || (item => monthLabel(item.month));
+  const W = 300, H = 130, padTop = 8, padBottom = 16, padLeft = 34, padRight = 6;
+  const allValues = seriesDefs.flatMap(s => months.map(m => Math.abs(m[s.key])));
+  const yTicks = niceAxisSteps(Math.max(...allValues, 1), 3);
+  const max = yTicks[yTicks.length - 1];
+  const n = months.length;
+  const xFor = i => n === 1 ? padLeft + (W - padLeft - padRight) / 2 : padLeft + (i/(n-1)) * (W - padLeft - padRight);
+  const yFor = v => H - padBottom - (Math.abs(v)/max) * (H - padTop - padBottom);
+
+  let gridlines = "";
+  yTicks.forEach(t => {
+    const y = yFor(t);
+    gridlines += `<line x1="${padLeft}" y1="${y}" x2="${W-padRight}" y2="${y}" stroke="var(--line-soft)" stroke-width="1"/>`;
+    gridlines += `<text x="${padLeft-5}" y="${y+3}" font-size="8" fill="var(--ink-faint)" text-anchor="end">${money(t)}</text>`;
+  });
+
+  let svg = gridlines;
+  seriesDefs.forEach(s => {
+    const pts = months.map((m,i) => [Math.round(xFor(i)), Math.round(yFor(m[s.key]))]);
+    const path = pts.map((p,i) => (i===0?"M":"L")+p.join(",")).join(" ");
+    svg += `<path d="${path}" fill="none" stroke="${s.color}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`;
+    pts.forEach(([x,y], i) => {
+      svg += `<circle cx="${x}" cy="${y}" r="${i===pts.length-1?3:2.2}" fill="${s.color}"><title>${labelFn(months[i])} · ${s.label}: ${money(months[i][s.key])}</title></circle>`;
+    });
+  });
+  document.getElementById(svgId).innerHTML = svg;
+
+  const axisEl = document.getElementById(axisElId);
+  if (axisEl) {
+    axisEl.style.paddingLeft = padLeft + "px";
+    const showEvery = n > 8 ? 3 : (n > 5 ? 2 : 1);
+    axisEl.innerHTML = months.map((m,i) => `<span>${(i % showEvery === 0 || i === n-1) ? labelFn(m) : ""}</span>`).join("");
+  }
+}
+
+function monthBounds(monthStr) {
+  const [y, mo] = monthStr.split("-").map(Number);
+  const start = new Date(y, mo - 1, 1);
+  const end = new Date(y, mo, 0); // ngày cuối tháng
+  return { start, end };
+}
+
+function growthRate(cur, prev) {
+  if (prev === null || prev === undefined || prev === 0) return null;
+  return (cur - prev) / prev;
+}
+
+function renderFinancial() {
+  const fo = REAL.financialOverview;
+  const allDays = fo.dailySeries;
+  const all = fo.monthlySeries;
+
+  const fromInput = document.getElementById("fin-date-from").value; // "YYYY-MM-DD"
+  const toInput = document.getElementById("fin-date-to").value;
+  if (!fromInput || !toInput) return;
+  const fromDate = new Date(fromInput);
+  const toDate = new Date(toInput);
+
+  /* ---- Phạm vi "Tổng quan": chạy theo NGÀY thật trong khoảng [from,to] đã chọn ---- */
+  const overviewDays = allDays.filter(d => {
+    const dDate = new Date(d.date);
+    return dDate >= fromDate && dDate <= toDate;
+  });
+  document.getElementById("fin-overview-range").textContent = overviewDays.length
+    ? "(" + dayLabel(overviewDays[0].date) + (overviewDays.length > 1 ? " – " + dayLabel(overviewDays[overviewDays.length-1].date) : "") + ")"
+    : "(không có dữ liệu trong khoảng đã chọn)";
+
+  /* ---- Card = TỔNG CỘNG DỒN cả khoảng đã chọn (không phải chỉ ngày cuối) — đổi "từ ngày" phải đổi số ---- */
+  const sumOver = (days, key) => days.reduce((s, d) => s + d[key], 0);
+  const cardVal = (key) => overviewDays.length ? sumOver(overviewDays, key) : null;
+
+  // Delta = so với khoảng liền trước, CÙNG độ dài — chỉ tính khi đủ dữ liệu lịch sử,
+  // không so khoảng ngắn hơn (dễ gây hiểu lầm) hay giả vờ có số khi không đủ ngày trước đó.
+  const rangeLen = overviewDays.length;
+  const firstIdx = rangeLen ? allDays.findIndex(d => d.date === overviewDays[0].date) : -1;
+  const hasPrevRange = firstIdx >= rangeLen;
+  const prevRangeDays = hasPrevRange ? allDays.slice(firstIdx - rangeLen, firstIdx) : [];
+  const cardDelta = (key) => hasPrevRange ? growthRate(sumOver(overviewDays, key), sumOver(prevRangeDays, key)) : null;
+
+  document.getElementById("fin-revenue-cards").innerHTML =
+    finCard("Số tiền thực nhận", cardVal("netReceived"), cardDelta("netReceived")) +
+    finCard("DT đơn thành công", cardVal("completedOrderRevenue"), cardDelta("completedOrderRevenue")) +
+    finCard("Số tiền tạm tính", cardVal("estimatedAmount"), null) +
+    finCard("Doanh thu gộp", cardVal("grossRevenue"), cardDelta("grossRevenue"));
+
+  document.getElementById("fin-fees-cards").innerHTML =
+    finCard("Phí cố định", cardVal("feeFixed"), cardDelta("feeFixed")) +
+    finCard("Phí thanh toán", cardVal("feePayment"), cardDelta("feePayment")) +
+    finCard("Phí dịch vụ", cardVal("feeService"), cardDelta("feeService")) +
+    finCard("Khác", cardVal("feeOther"), cardDelta("feeOther"));
+
+  document.getElementById("fin-promo-cards").innerHTML =
+    finCard("Voucher từ sàn", cardVal("voucher"), null) +
+    finCard("Giảm giá VC từ sàn", cardVal("shippingDiscount"), null) +
+    finCard("Số tiền các đơn hoàn", cardVal("refundAmount"), null) +
+    finCard("Phí hoàn trả hàng", cardVal("returnShippingFee"), null);
+
+  const days = overviewDays.length ? overviewDays : allDays.slice(-1);
+
+  renderMiniLineChart("fin-chart-revenue", "fin-axis-revenue", days, [
+    { key: "netReceived", color: "var(--violet)", label: "Thực nhận" },
+    { key: "completedOrderRevenue", color: "var(--accent)", label: "DT thành công" },
+  ], d => dayLabel(d.date));
+  renderMiniLineChart("fin-chart-fees", "fin-axis-fees", days, [
+    { key: "feeFixed", color: "var(--accent)", label: "Cố định" },
+    { key: "feePayment", color: "var(--violet)", label: "Thanh toán" },
+    { key: "feeService", color: "#E85D9C", label: "Dịch vụ" },
+    { key: "feeOther", color: "#E8A25A", label: "Khác" },
+  ], d => dayLabel(d.date));
+  renderMiniLineChart("fin-chart-promo", "fin-axis-promo", days, [
+    { key: "voucher", color: "var(--accent)", label: "Voucher" },
+    { key: "shippingDiscount", color: "var(--violet)", label: "Giảm giá VC" },
+    { key: "refundAmount", color: "var(--negative)", label: "Đơn hoàn" },
+  ], d => dayLabel(d.date));
+
+  /* ---- Phạm vi "Hiệu suất kinh doanh": luôn Tháng 1 -> tháng cuối của khoảng đã chọn, cùng năm với ngày "đến" ----
+     Trục luôn đủ từ Tháng 1, tháng nào chưa có dữ liệu (trước khi shop hoạt động) hiện dạng rỗng
+     thay vì âm thầm bỏ qua — tránh caption ghi "T1 - T12" mà chart chỉ vẽ 5 tháng. */
+  const perfYear = toDate.getFullYear();
+  const perfEndMonth = toDate.getMonth() + 1; // 1-12
+  const byMonthKey = Object.fromEntries(all.map(m => [m.month, m]));
+  const ZERO_MONTH_FIELDS = ["completedOrderRevenue","netReceived","grossRevenue","estimatedAmount","feeRatio","feeFixed","feePayment","feeService","feeOther","voucher","shippingDiscount","refundAmount","returnShippingFee"];
+  const perfMonths = [];
+  for (let mo = 1; mo <= perfEndMonth; mo++) {
+    const key = perfYear + "-" + String(mo).padStart(2, "0") + "-01";
+    if (byMonthKey[key]) {
+      perfMonths.push(byMonthKey[key]);
+    } else {
+      const empty = { month: key, isPartial: false, noData: true };
+      ZERO_MONTH_FIELDS.forEach(f => empty[f] = 0);
+      perfMonths.push(empty);
+    }
+  }
+  document.getElementById("fin-perf-range").textContent =
+    "(T1/" + String(perfYear).slice(2) + " – " + monthLabel(perfMonths[perfMonths.length-1].month) + ")";
+
+  /* ---- P/L bar + line chart ---- */
+  const W = 560, H = 220, padBottom = 8, padTop = 10, padLeftPL = 44;
+  const n = perfMonths.length;
+  const plotW = W - padLeftPL;
+  const slot = plotW / n;
+  const barW = Math.min(14, slot * 0.28);
+  const revenueTicks = niceAxisSteps(Math.max(...perfMonths.map(m => Math.max(m.completedOrderRevenue, m.netReceived))), 4);
+  const maxRevenue = revenueTicks[revenueTicks.length - 1];
+  const maxRatio = Math.max(...perfMonths.map(m => m.feeRatio));
+  const yFor = v => H - padBottom - (v / maxRevenue) * (H - padTop - padBottom);
+  const yForRatio = v => H - padBottom - (v / (maxRatio * 1.3)) * (H - padTop - padBottom);
+
+  let gridlinesPL = "";
+  revenueTicks.forEach(t => {
+    const y = yFor(t);
+    gridlinesPL += `<line x1="${padLeftPL}" y1="${y}" x2="${W}" y2="${y}" stroke="var(--line-soft)" stroke-width="1"/>`;
+    gridlinesPL += `<text x="${padLeftPL-6}" y="${y+3}" font-size="9" fill="var(--ink-faint)" text-anchor="end">${money(t)}</text>`;
+  });
+
+  let bars = "";
+  let linePts = [];
+  perfMonths.forEach((m, i) => {
+    const cx = padLeftPL + i * slot + slot / 2;
+    if (m.noData) {
+      linePts.push(null);
+      return;
+    }
+    const x1 = cx - barW - 1, x2 = cx + 1;
+    const y1 = yFor(m.completedOrderRevenue), y2 = yFor(m.netReceived);
+    bars += `<rect x="${x1}" y="${y1}" width="${barW}" height="${H-padBottom-y1}" fill="var(--accent)" rx="1.5" ${m.isPartial ? 'opacity="0.55"' : ''}><title>${monthLabel(m.month)} · DT thành công: ${money(m.completedOrderRevenue)}</title></rect>`;
+    bars += `<rect x="${x2}" y="${y2}" width="${barW}" height="${H-padBottom-y2}" fill="var(--violet)" rx="1.5" ${m.isPartial ? 'opacity="0.55"' : ''}><title>${monthLabel(m.month)} · Thực nhận: ${money(m.netReceived)}</title></rect>`;
+    linePts.push([Math.round(cx), Math.round(yForRatio(m.feeRatio))]);
+  });
+  // linePts có thể chứa null ở tháng chưa có dữ liệu — vẽ path thành từng đoạn rời, không nối qua điểm rỗng
+  let linePath = "";
+  let segmentOpen = false;
+  linePts.forEach(p => {
+    if (!p) { segmentOpen = false; return; }
+    linePath += (segmentOpen ? "L" : "M") + p.join(",") + " ";
+    segmentOpen = true;
+  });
+  const lineDots = linePts.map((p, i) => {
+    if (!p) return "";
+    const [x,y] = p;
+    return `<circle cx="${x}" cy="${y}" r="2.6" fill="var(--negative)"><title>${monthLabel(perfMonths[i].month)} · %phí sàn: ${ratePct(perfMonths[i].feeRatio,1)}</title></circle>`;
+  }).join("");
+
+  document.getElementById("pl-chart").innerHTML = `
+    ${gridlinesPL}
+    ${bars}
+    <path d="${linePath}" fill="none" stroke="var(--negative)" stroke-width="2" stroke-linejoin="round"/>
+    ${lineDots}`;
+  document.getElementById("pl-axis").style.paddingLeft = padLeftPL + "px";
+  document.getElementById("pl-axis").innerHTML = perfMonths.map(m => `<span>${monthLabel(m.month)}</span>`).join("");
+
+  /* ---- Cost ratio 100% stacked bar ---- */
+  const feeColors = ["var(--accent)", "var(--violet)", "#E85D9C", "#E8A25A"];
+  const feeLabels = ["Cố định", "Thanh toán", "Dịch vụ", "Khác"];
+  const padLeftStack = 34;
+  const stackPlotW = W - padLeftStack;
+  const stackSlot = stackPlotW / n;
+  const stackBarW = Math.min(28, stackSlot * 0.6);
+
+  let gridlinesStack = "";
+  [0, 25, 50, 75, 100].forEach(pct100 => {
+    const y = H - padBottom - (pct100/100) * (H - padTop - padBottom);
+    gridlinesStack += `<line x1="${padLeftStack}" y1="${y}" x2="${W}" y2="${y}" stroke="var(--line-soft)" stroke-width="1"/>`;
+    gridlinesStack += `<text x="${padLeftStack-6}" y="${y+3}" font-size="9" fill="var(--ink-faint)" text-anchor="end">${pct100}%</text>`;
+  });
+
+  let stackBars = "";
+  perfMonths.forEach((m, i) => {
+    const total = m.feeFixed + m.feePayment + m.feeService + m.feeOther;
+    const cx = padLeftStack + i * stackSlot + stackSlot / 2;
+    const x = cx - stackBarW / 2;
+    if (total <= 0) {
+      stackBars += `<rect x="${x}" y="${H-padBottom-2}" width="${stackBarW}" height="2" fill="var(--line)"><title>${monthLabel(m.month)}: chưa có dữ liệu</title></rect>`;
+      return;
+    }
+    const parts = [m.feeFixed, m.feePayment, m.feeService, m.feeOther];
+    let yCursor = H - padBottom;
+    parts.forEach((val, pi) => {
+      const h = (val / total) * (H - padTop - padBottom);
+      yCursor -= h;
+      stackBars += `<rect x="${x}" y="${yCursor}" width="${stackBarW}" height="${h}" fill="${feeColors[pi]}"><title>${monthLabel(m.month)} · ${feeLabels[pi]}: ${ratePct(val/total,1)} (${money(val)})</title></rect>`;
+    });
+  });
+  document.getElementById("cost-ratio-chart").innerHTML = gridlinesStack + stackBars;
+  document.getElementById("cost-axis").style.paddingLeft = padLeftStack + "px";
+  document.getElementById("cost-axis").innerHTML = perfMonths.map(m => `<span>${monthLabel(m.month)}</span>`).join("");
+}
+
+document.getElementById("fin-date-from").addEventListener("change", () => renderFinancial());
+document.getElementById("fin-date-to").addEventListener("change", () => renderFinancial());
+
+/* ---------- Orders screen ---------- */
+function renderOrders() {
+  const os = REAL.ordersScreen;
+  const totalOrders = Object.values(os.statusCounts).reduce((a,b) => a+b, 0);
+
+  document.getElementById("orders-stats").innerHTML = `
+    <div class="tile"><div class="tile-label">Tổng đơn (14 ngày)</div><div class="tile-value">${totalOrders}</div></div>
+    <div class="tile"><div class="tile-label">Thời gian xử lý TB</div><div class="tile-value">${os.avgProcessingHours}<small>giờ</small></div></div>
+    <div class="tile"><div class="tile-label">Tỷ lệ giao đúng hẹn</div><div class="tile-value">${ratePct(os.onTimeShipmentRate,1)}</div></div>
+    <div class="tile"><div class="tile-label">Tỷ lệ hoàn/trả hàng</div><div class="tile-value">${ratePct(os.returnRate,1)}</div></div>`;
+
+  const statusMeta = {
+    COMPLETED: ["ok", "Hoàn thành"], SHIPPED: ["neutral", "Đang giao"], READY_TO_SHIP: ["neutral", "Chờ lấy hàng"],
+    UNPAID: ["warn", "Chưa thanh toán"], CANCELLED: ["bad", "Đã hủy"], IN_CANCEL: ["bad", "Đang hủy"],
+  };
+  const rows = Object.entries(os.statusCounts).sort((a,b) => b[1]-a[1]);
+  const maxCount = Math.max(...rows.map(r => r[1]));
+  document.getElementById("orders-status-breakdown").innerHTML = rows.map(([status, count]) => {
+    const [cls, label] = statusMeta[status] || ["neutral", status];
+    return `<div class="alert-row">
+      <div><span class="status-pill ${cls}">${label}</span></div>
+      <div style="flex:1; margin:0 14px;"><span class="bar-track" style="width:100%;"><span class="bar-fill" style="width:${Math.round(count/maxCount*100)}%"></span></span></div>
+      <div style="font-family:var(--mono);font-variant-numeric:tabular-nums;">${count} (${ratePct(count/totalOrders,1)})</div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("orders-recent-table").innerHTML = os.recentOrders.map(o => {
+    const [cls, label] = statusMeta[o.order_status] || ["neutral", o.order_status];
+    const time = o.create_time.slice(11,16) + " " + o.create_time.slice(5,10).split("-").reverse().join("/");
+    return `<tr><td style="font-family:var(--mono);">${o.order_sn}</td><td>${o.buyer_id}</td>
+      <td><span class="status-pill ${cls}">${label}</span></td>
+      <td class="num">${money(o.total_amount)}</td><td>${time}</td></tr>`;
+  }).join("");
+}
+
+/* ---------- Products screen ---------- */
+function renderProducts() {
+  const maxRev = Math.max(...REAL.topProducts.map(p => p.revenue));
+  document.getElementById("products-full-table").innerHTML = REAL.topProducts.map(p => `
+    <tr><td><div class="prod-name">${p.item_name}</div></td>
+    <td class="num"><span class="bar-track"><span class="bar-fill" style="width:${Math.round(p.revenue/maxRev*100)}%"></span></span>${p.units}</td>
+    <td class="num">${money(p.revenue)}</td></tr>`).join("");
+
+  document.getElementById("products-low-stock").innerHTML = REAL.lowStockProducts.length
+    ? REAL.lowStockProducts.map(p => `<div class="alert-row"><div>${p.item_name}</div><div class="alert-badge">${p.total_available_stock} còn lại</div></div>`).join("")
+    : `<div style="color:var(--ink-faint); font-size:12.5px;">Không có sản phẩm nào tồn kho thấp.</div>`;
+
+  document.getElementById("products-dead-stock").innerHTML = REAL.deadStockProducts.length
+    ? REAL.deadStockProducts.map(p => `<div class="alert-row"><div>${p.item_name}</div><div class="alert-badge">${p.total_available_stock} tồn</div></div>`).join("")
+    : `<div style="color:var(--ink-faint); font-size:12.5px;">Không có sản phẩm nào bán chậm.</div>`;
+}
+
+/* ---------- Ads screen ---------- */
+function renderAds() {
+  document.getElementById("ads-table").innerHTML = REAL.adsCampaigns.map(c => `
+    <tr><td><div class="prod-name">${c.campaign_name}</div></td>
+    <td class="num">${c.impression.toLocaleString("vi-VN")}</td>
+    <td class="num">${c.click.toLocaleString("vi-VN")}</td>
+    <td class="num">${ratePct(c.ctr,2)}</td>
+    <td class="num">${money(c.cpc)}</td>
+    <td class="num">${money(c.expense)}</td>
+    <td class="num">${money(c.gmv)}</td>
+    <td class="num"><span class="roas-chip ${c.roas>=5?'good':'warn'}">${c.roas.toFixed(2)}×</span></td></tr>`).join("");
+}
+
+/* ---------- Shop Health screen ---------- */
+function renderShopHealth() {
+  const h = REAL.shopHealth;
+  document.getElementById("health-stats").innerHTML = `
+    <div class="tile"><div class="tile-label">Đánh giá</div><div class="tile-value">${h.rating}<small>/5</small></div></div>
+    <div class="tile"><div class="tile-label">Điểm phạt</div><div class="tile-value">${h.penaltyPoints}</div></div>
+    <div class="tile"><div class="tile-label">Tỷ lệ giao trễ</div><div class="tile-value">${ratePct(h.lateShipmentRate,1)}</div></div>
+    <div class="tile"><div class="tile-label">Tỷ lệ phản hồi chat</div><div class="tile-value">${ratePct(h.chatResponseRate,1)}</div></div>`;
+
+  document.getElementById("health-traffic").innerHTML = `
+    <div class="health-item"><div class="health-val">${h.shopVisitsLatest.toLocaleString("vi-VN")}</div><div class="health-lbl">Lượt truy cập (14/7)</div></div>
+    <div class="health-item"><div class="health-val">${h.followersTotal.toLocaleString("vi-VN")}</div><div class="health-lbl">Followers</div></div>
+    <div class="health-item"><div class="health-val">${ratePct(h.cancellationRate,1)}</div><div class="health-lbl">Tỷ lệ hủy (snapshot)</div></div>`;
+}
+
+/* ---------- Init ---------- */
+document.getElementById("fin-date-from").min = "2026-07-01";
+document.getElementById("fin-date-from").max = "2026-07-14";
+document.getElementById("fin-date-from").value = "2026-07-08";
+document.getElementById("fin-date-to").min = "2026-07-01";
+document.getElementById("fin-date-to").max = "2026-07-14";
+document.getElementById("fin-date-to").value = "2026-07-14";
+renderFinancial();
+renderOverview("day");
+renderOverviewSideData();
+renderOrders();
+renderProducts();
+renderAds();
+renderShopHealth();
+</script>

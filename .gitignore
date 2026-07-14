@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Dữ liệu sinh ra bởi script — tái tạo bằng backend/scripts/seed_demo_data.py,
+# seed_monthly_finance.py, compute_dashboard_data.py — không phải nguồn thật
+backend/data.db
+backend/dashboard_data.json
+
+# Secrets — không bao giờ commit credential Shopee thật
+.env
+*.env
