@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shopee Seller Hub — Tổng quan Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --canvas:#F2F4F7;
+  --card:#FFFFFF;
+  --ink:#131C26;
+  --ink-2:#4A5866;
+  --ink-3:#8B97A3;
+  --line:#E4E8ED;
+  --brand:#EE4D2D;
+  --brand-soft:#FDEEE9;
+  --brand-deep:#C93A1E;
+  --pos:#0E8A6B;
+  --pos-soft:#E3F4EE;
+  --neg:#D63031;
+  --neg-soft:#FCE9E9;
+  --warn:#B8860B;
+  --warn-soft:#FBF3DC;
+  --side:#151B24;
+  --side-ink:#9AA6B2;
+  --radius:14px;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Be Vietnam Pro',system-ui,sans-serif;
+  background:var(--canvas);color:var(--ink);
+  font-size:14px;line-height:1.5;
+}
+.app{display:flex;min-height:100vh}
+
+/* ---------- SIDEBAR ---------- */
+.sidebar{
+  width:232px;background:var(--side);color:var(--side-ink);
+  padding:20px 14px;display:flex;flex-direction:column;gap:4px;
+  position:sticky;top:0;height:100vh;flex-shrink:0;
+}
+.logo{display:flex;align-items:center;gap:10px;padding:6px 10px 20px;color:#fff}
+.logo-mark{
+  width:34px;height:34px;border-radius:9px;background:var(--brand);
+  display:grid;place-items:center;font-weight:800;color:#fff;font-size:17px;
+  box-shadow:0 4px 12px rgba(238,77,45,.4);
+}
+.logo b{font-size:15px;font-weight:700;letter-spacing:.2px}
+.logo span{display:block;font-size:11px;color:var(--side-ink);font-weight:400}
+.nav-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;padding:14px 10px 6px;color:#5C6875}
+.nav-item{
+  display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:9px;
+  cursor:pointer;transition:background .15s,color .15s;font-weight:500;font-size:13.5px;
+  border:none;background:none;color:var(--side-ink);width:100%;text-align:left;font-family:inherit;
+}
+.nav-item svg{width:17px;height:17px;flex-shrink:0}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item.active{background:var(--brand);color:#fff;box-shadow:0 4px 14px rgba(238,77,45,.35)}
+.nav-item .badge{margin-left:auto;background:rgba(255,255,255,.14);color:#fff;font-size:11px;padding:1px 7px;border-radius:20px;font-family:var(--mono)}
+.side-foot{margin-top:auto;padding:12px 10px;border-top:1px solid rgba(255,255,255,.08);font-size:12px}
+.side-foot b{color:#fff;display:block;font-size:12.5px}
+
+/* ---------- MAIN ---------- */
+.main{flex:1;min-width:0;padding:22px 26px 40px}
+.topbar{display:flex;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.shop-picker{
+  display:flex;align-items:center;gap:10px;background:var(--card);
+  border:1px solid var(--line);border-radius:12px;padding:8px 14px;cursor:pointer;
+}
+.shop-avatar{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#EE4D2D,#FF7A50);display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+.shop-picker b{font-size:13.5px;display:block}
+.shop-picker small{color:var(--ink-3);font-size:11.5px;display:flex;align-items:center;gap:4px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--pos);display:inline-block}
+.range{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin-left:auto}
+.range button{
+  border:none;background:none;font-family:inherit;font-size:12.5px;font-weight:600;
+  padding:7px 14px;border-radius:9px;cursor:pointer;color:var(--ink-2);transition:all .15s;
+}
+.range button.active{background:var(--ink);color:#fff}
+.btn-export{
+  display:flex;align-items:center;gap:7px;background:var(--brand);color:#fff;border:none;
+  font-family:inherit;font-weight:600;font-size:13px;padding:10px 16px;border-radius:12px;cursor:pointer;
+  box-shadow:0 4px 14px rgba(238,77,45,.3);transition:background .15s;
+}
+.btn-export:hover{background:var(--brand-deep)}
+
+.page-head{margin-bottom:18px}
+.page-head h1{font-size:21px;font-weight:800;letter-spacing:-.01em}
+.page-head p{color:var(--ink-2);font-size:13px;margin-top:2px}
+.page-head p b{color:var(--brand);font-weight:700}
+
+/* ---------- KPI ---------- */
+.kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px}
+.kpi{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 16px;position:relative;overflow:hidden;
+}
+.kpi.hero{grid-column:span 2;background:linear-gradient(135deg,#1B2430 0%,#131C26 100%);border:none;color:#fff}
+.kpi.hero::after{
+  content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle,rgba(238,77,45,.35),transparent 70%);
+}
+.kpi-label{font-size:11.5px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
+.kpi.hero .kpi-label{color:#8B97A3}
+.kpi-value{font-family:var(--mono);font-size:22px;font-weight:600;margin:5px 0 3px;letter-spacing:-.02em}
+.kpi.hero .kpi-value{font-size:27px;color:#fff}
+.kpi-delta{font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px}
+.up{color:var(--pos);background:var(--pos-soft)}
+.down{color:var(--neg);background:var(--neg-soft)}
+.kpi.hero .up{background:rgba(14,138,107,.25);color:#5DDBB4}
+.kpi-sub{font-size:11px;color:var(--ink-3);margin-top:4px}
+.kpi.hero .kpi-sub{color:#8B97A3}
+
+/* ---------- CARDS / GRID ---------- */
+.grid{display:grid;gap:14px;margin-bottom:14px}
+.g-main{grid-template-columns:2.1fr 1fr}
+.g-three{grid-template-columns:1.2fr 1fr 1fr}
+.g-two{grid-template-columns:1.6fr 1fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;gap:10px}
+.card-head h3{font-size:14.5px;font-weight:700}
+.card-head small{color:var(--ink-3);font-size:12px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink-2)}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:5px}
+.chart-wrap{position:relative;height:265px}
+.chart-sm{position:relative;height:210px}
+
+/* ---------- TABLE ---------- */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{
+  text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.07em;
+  color:var(--ink-3);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);
+}
+th.num,td.num{text-align:right;font-family:var(--mono);font-size:12.5px}
+td{padding:10px;border-bottom:1px solid #F0F2F5;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.prod{display:flex;align-items:center;gap:10px}
+.prod-thumb{width:36px;height:36px;border-radius:8px;flex-shrink:0;display:grid;place-items:center;font-size:16px;background:var(--brand-soft)}
+.prod b{font-size:13px;font-weight:600;display:block;line-height:1.3}
+.prod small{color:var(--ink-3);font-size:11px;font-family:var(--mono)}
+.stock-bar{width:70px;height:5px;background:#EDF0F3;border-radius:4px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:7px}
+.stock-bar i{display:block;height:100%;border-radius:4px}
+.tag{font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.tag.ok{background:var(--pos-soft);color:var(--pos)}
+.tag.low{background:var(--warn-soft);color:var(--warn)}
+.tag.out{background:var(--neg-soft);color:var(--neg)}
+
+/* ---------- ORDER FEED ---------- */
+.feed{display:flex;flex-direction:column;gap:2px;max-height:265px;overflow:hidden}
+.feed-item{
+  display:flex;gap:11px;padding:9px 4px;border-bottom:1px dashed #EDF0F3;align-items:center;
+  animation:slideIn .4s ease;
+}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.feed-ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:14px;flex-shrink:0}
+.feed-item b{font-size:12.5px;font-weight:600;display:block}
+.feed-item small{color:var(--ink-3);font-size:11px}
+.feed-amt{margin-left:auto;font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--ink)}
+.live-dot{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--pos)}
+.live-dot::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pos);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ---------- RATING ---------- */
+.rating-big{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
+.rating-big b{font-family:var(--mono);font-size:34px;font-weight:600}
+.rating-big span{color:var(--warn);font-size:16px;letter-spacing:2px}
+.rating-big small{color:var(--ink-3);font-size:12px}
+.r-row{display:flex;align-items:center;gap:9px;margin-bottom:7px;font-size:12px}
+.r-row span{width:28px;color:var(--ink-2);font-family:var(--mono)}
+.r-track{flex:1;height:7px;background:#EDF0F3;border-radius:5px;overflow:hidden}
+.r-fill{height:100%;background:linear-gradient(90deg,#F5A623,#EE4D2D);border-radius:5px}
+.r-pct{width:38px;text-align:right;color:var(--ink-3);font-family:var(--mono);font-size:11.5px}
+
+/* ---------- TODO STRIP ---------- */
+.todo-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.todo{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+  cursor:pointer;transition:border-color .15s,transform .15s;
+}
+.todo:hover{border-color:var(--brand);transform:translateY(-1px)}
+.todo b{font-family:var(--mono);font-size:20px;font-weight:600;display:block}
+.todo.alert b{color:var(--brand)}
+.todo span{font-size:12px;color:var(--ink-2)}
+
+@media (max-width:1200px){
+  .kpi-grid{grid-template-columns:repeat(3,1fr)}
+  .g-main,.g-three,.g-two{grid-template-columns:1fr}
+  .todo-strip{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:768px){
+  .sidebar{display:none}
+  .main{padding:16px}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .kpi.hero{grid-column:span 2}
+  .todo-strip{grid-template-columns:repeat(2,1fr)}
+  .range{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">S</div>
+      <div><b>Seller Hub</b><span>Quản trị bán hàng</span></div>
+    </div>
+
+    <div class="nav-label">Vận hành</div>
+    <button class="nav-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      Tổng quan
+    </button>
+    <button class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      Đơn hàng <span class="badge">37</span>
+    </button>
+    <button class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8V7l-9-4-9 4v1l9 4 9-4Z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>
+      Sản phẩm
+    </button>
+    <button class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M5 3h14a1 1 0 0 1 1 1v9a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V4a1 1 0 0 1 1-1Z"/></svg>
+      Shopee Live
+    </button>
+
+    <div class="nav-label">Tăng trưởng</div>
+    <button class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 18-8-8 18-2.5-7.5L3 11Z"/></svg>
+      Kênh Marketing
+    </button>
+    <button class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+      Phân tích bán hàng
+    </button>
+    <button class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      Flash Sale <span class="badge">2</span>
+    </button>
+
+    <div class="nav-label">Tài chính</div>
+    <button class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      Doanh thu &amp; Ví
+    </button>
+    <button class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17.8 5.8 21 7 14.1 2 9.3l6.9-1L12 2l3.1 6.3 6.9 1-5 4.8 1.2 6.9Z"/></svg>
+      Đánh giá Shop
+    </button>
+
+    <div class="side-foot">
+      <b>Mai Danh</b>
+      Quản trị viên · 8 shop
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+
+    <div class="topbar">
+      <div class="shop-picker" title="Đổi shop">
+        <div class="shop-avatar">RJ</div>
+        <div>
+          <b>Rejuvaskin Official Store ▾</b>
+          <small><span class="dot"></span>Shop Mall · Đang hoạt động</small>
+        </div>
+      </div>
+      <div class="range" id="rangeTabs">
+        <button data-r="7">7 ngày</button>
+        <button class="active" data-r="30">30 ngày</button>
+        <button data-r="90">90 ngày</button>
+      </div>
+      <button class="btn-export" onclick="alert('Đang xuất báo cáo tổng quan (.xlsx)…')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        Xuất báo cáo
+      </button>
+    </div>
+
+    <div class="page-head">
+      <h1>Tổng quan hoạt động</h1>
+      <p>Cập nhật lúc <b id="nowStamp"></b> · So sánh với kỳ liền trước</p>
+    </div>
+
+    <!-- TODO STRIP -->
+    <div class="todo-strip">
+      <div class="todo alert"><b>12</b><span>Chờ xác nhận</span></div>
+      <div class="todo alert"><b>25</b><span>Chờ lấy hàng</span></div>
+      <div class="todo"><b>4</b><span>Đơn hoàn / hủy</span></div>
+      <div class="todo"><b>7</b><span>Chưa trả lời chat</span></div>
+      <div class="todo"><b>3</b><span>Sản phẩm sắp hết hàng</span></div>
+    </div>
+
+    <!-- KPI -->
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <!-- REVENUE + LIVE FEED -->
+    <div class="grid g-main">
+      <div class="card">
+        <div class="card-head">
+          <div><h3>Doanh thu &amp; đơn hàng</h3><small id="revSub"></small></div>
+          <div class="legend">
+            <span><i style="background:#EE4D2D"></i>Doanh thu</span>
+            <span><i style="background:#131C26"></i>Đơn hàng</span>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="revChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3>Đơn hàng mới</h3>
+          <span class="live-dot">Trực tiếp</span>
+        </div>
+        <div class="feed" id="orderFeed"></div>
+      </div>
+    </div>
+
+    <!-- 3 CHARTS -->
+    <div class="grid g-three">
+      <div class="card">
+        <div class="card-head"><h3>Nguồn truy cập</h3><small>Lượt xem shop theo kênh</small></div>
+        <div class="chart-sm"><canvas id="trafficChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Trạng thái đơn</h3><small id="statusSub"></small></div>
+        <div class="chart-sm"><canvas id="statusChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Khung giờ vàng</h3><small>Doanh thu theo giờ trong ngày</small></div>
+        <div class="chart-sm"><canvas id="hourChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- TOP PRODUCTS + RATING -->
+    <div class="grid g-two">
+      <div class="card">
+        <div class="card-head"><h3>Top sản phẩm bán chạy</h3><small>Theo doanh thu kỳ này</small></div>
+        <table>
+          <thead>
+            <tr><th>Sản phẩm</th><th class="num">Đã bán</th><th class="num">Doanh thu</th><th>Tồn kho</th></tr>
+          </thead>
+          <tbody id="prodBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Đánh giá shop</h3><small>1.284 đánh giá kỳ này</small></div>
+        <div class="rating-big"><b>4.8</b><span>★★★★★</span><small>Tỷ lệ phản hồi chat 98%</small></div>
+        <div id="ratingRows"></div>
+        <div style="margin-top:14px;padding:11px 13px;background:var(--brand-soft);border-radius:10px;font-size:12.5px;color:var(--brand-deep)">
+          <b>3 đánh giá 1–2★ chưa phản hồi.</b> Phản hồi trong 24h giúp giữ điểm sao và tỷ lệ hài lòng.
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+/* ================= DATA ================= */
+const fmtVND = v => v >= 1e9 ? (v/1e9).toFixed(2).replace('.',',') + ' tỷ'
+              : v >= 1e6 ? (v/1e6).toFixed(1).replace('.',',') + ' tr'
+              : v.toLocaleString('vi-VN') + ' ₫';
+const fmtFull = v => v.toLocaleString('vi-VN') + ' ₫';
+const fmtNum = v => v.toLocaleString('vi-VN');
+
+function genSeries(days, base, vol){
+  const labels = [], rev = [], ord = [];
+  const today = new Date();
+  for(let i = days-1; i >= 0; i--){
+    const d = new Date(today); d.setDate(d.getDate()-i);
+    labels.push(d.getDate() + '/' + (d.getMonth()+1));
+    const weekend = [0,6].includes(d.getDay()) ? 1.25 : 1;
+    const spike = (d.getDate() === 15 || d.getDate() === 25) ? 1.9 : 1; // ngày sale đôi/giữa tháng
+    const r = Math.round(base * weekend * spike * (0.75 + Math.random()*vol));
+    rev.push(r);
+    ord.push(Math.round(r / (285000 + Math.random()*60000)));
+  }
+  return {labels, rev, ord};
+}
+
+const DATA = {
+  7:  {series: genSeries(7, 46e6, .5)},
+  30: {series: genSeries(30, 42e6, .55)},
+  90: {series: genSeries(90, 38e6, .6)}
+};
+
+const PRODUCTS = [
+  {e:'🧴', name:'Kem trị sẹo Rejuvaskin Scar Esthetique 10g', sku:'RJ-SE-10', sold:1284, rev:486e6, stock:78},
+  {e:'🩹', name:'Miếng dán silicone trị sẹo Scar Fx 3.75x22cm', sku:'RJ-FX-22', sold:642, rev:391e6, stock:45},
+  {e:'☀️', name:'Kem chống nắng phục hồi da RejuvaSil SPF 30', sku:'RJ-CN-50', sold:958, rev:302e6, stock:12},
+  {e:'💧', name:'Gel silicone giảm sẹo RejuvaSil 15ml', sku:'RJ-GS-15', sold:517, rev:238e6, stock:66},
+  {e:'🌿', name:'Kem dưỡng phục hồi Trioderma Repair 30g', sku:'TD-RP-30', sold:433, rev:151e6, stock:4},
+];
+
+const RATINGS = [[5,86],[4,9],[3,3],[2,1],[1,1]];
+
+const FEED_POOL = [
+  {n:'thuha***', p:'Kem trị sẹo Scar Esthetique', a:379000},
+  {n:'minhq***', p:'Miếng dán Scar Fx 22cm', a:609000},
+  {n:'lan.p***', p:'Combo gel + kem chống nắng', a:735000},
+  {n:'hoang***', p:'Gel silicone RejuvaSil 15ml', a:459000},
+  {n:'kimng***', p:'Kem chống nắng RejuvaSil', a:315000},
+  {n:'ducth***', p:'Kem Trioderma Repair 30g', a:349000},
+  {n:'ngocb***', p:'Kem trị sẹo Scar Esthetique x2', a:758000},
+];
+
+/* ================= KPI ================= */
+function renderKPIs(days){
+  const s = DATA[days].series;
+  const totalRev = s.rev.reduce((a,b)=>a+b,0);
+  const totalOrd = s.ord.reduce((a,b)=>a+b,0);
+  const visits = Math.round(totalOrd / 0.032);
+  const aov = Math.round(totalRev/totalOrd);
+  const kpis = [
+    {label:'Tổng doanh thu', val: fmtVND(totalRev), d:'+18,4%', up:true, sub:'Đã xác nhận: ' + fmtVND(Math.round(totalRev*0.91)), hero:true},
+    {label:'Đơn hàng', val: fmtNum(totalOrd), d:'+12,1%', up:true, sub:'Hoàn tất ' + fmtNum(Math.round(totalOrd*0.86))},
+    {label:'Lượt truy cập', val: fmtNum(visits), d:'+9,6%', up:true, sub:fmtNum(Math.round(visits*0.62)) + ' khách mới'},
+    {label:'Tỷ lệ chuyển đổi', val:'3,2%', d:'+0,3đ', up:true, sub:'TB ngành: 2,6%'},
+    {label:'Giá trị TB / đơn', val: fmtVND(aov), d:'-2,4%', up:false, sub:'Kỳ trước: ' + fmtVND(Math.round(aov*1.024))},
+  ];
+  document.getElementById('kpiGrid').innerHTML = kpis.map(k=>`
+    <div class="kpi${k.hero?' hero':''}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.val}</div>
+      <span class="kpi-delta ${k.up?'up':'down'}">${k.up?'▲':'▼'} ${k.d}</span>
+      <div class="kpi-sub">${k.sub}</div>
+    </div>`).join('') + `
+    <div class="kpi">
+      <div class="kpi-label">Tỷ lệ hủy / hoàn</div>
+      <div class="kpi-value">1,8%</div>
+      <span class="kpi-delta up">▼ 0,4đ</span>
+      <div class="kpi-sub">Ngưỡng an toàn: &lt; 2,5%</div>
+    </div>`;
+  document.getElementById('revSub').textContent = days + ' ngày gần nhất · Doanh thu đặt hàng';
+  document.getElementById('statusSub').textContent = fmtNum(totalOrd) + ' đơn kỳ này';
+}
+
+/* ================= CHARTS ================= */
+Chart.defaults.font.family = "'Be Vietnam Pro', sans-serif";
+Chart.defaults.font.size = 11.5;
+Chart.defaults.color = '#8B97A3';
+
+let revChart, trafficChart, statusChart, hourChart;
+
+function buildRevChart(days){
+  const s = DATA[days].series;
+  const ctx = document.getElementById('revChart').getContext('2d');
+  const grad = ctx.createLinearGradient(0,0,0,265);
+  grad.addColorStop(0,'rgba(238,77,45,.28)');
+  grad.addColorStop(1,'rgba(238,77,45,0)');
+  if(revChart) revChart.destroy();
+  revChart = new Chart(ctx, {
+    type:'line',
+    data:{labels:s.labels, datasets:[
+      {label:'Doanh thu', data:s.rev, borderColor:'#EE4D2D', backgroundColor:grad, fill:true,
+       tension:.38, borderWidth:2.5, pointRadius:0, pointHoverRadius:5, pointHoverBackgroundColor:'#EE4D2D', yAxisID:'y'},
+      {label:'Đơn hàng', data:s.ord, borderColor:'#131C26', borderDash:[5,4], tension:.38,
+       borderWidth:1.8, pointRadius:0, pointHoverRadius:4, yAxisID:'y1'}
+    ]},
+    options:{
+      responsive:true, maintainAspectRatio:false, interaction:{mode:'index',intersect:false},
+      plugins:{legend:{display:false},
+        tooltip:{backgroundColor:'#131C26', padding:12, cornerRadius:10, titleFont:{weight:'700'},
+          callbacks:{label:c => c.datasetIndex===0 ? ' Doanh thu: ' + fmtFull(c.raw) : ' Đơn hàng: ' + fmtNum(c.raw)}}},
+      scales:{
+        x:{grid:{display:false}, ticks:{maxTicksLimit:10}},
+        y:{border:{display:false}, grid:{color:'#F0F2F5'}, ticks:{callback:v=>fmtVND(v)}},
+        y1:{position:'right', border:{display:false}, grid:{display:false}}
+      }
+    }
+  });
+}
+
+function buildStatic(){
+  // Nguồn truy cập
+  trafficChart = new Chart(document.getElementById('trafficChart'),{
+    type:'bar',
+    data:{labels:['Tìm kiếm Shopee','Đề xuất trang chủ','Shopee Live','Shopee Video','Quảng cáo Shopee Ads','Ngoài sàn (TikTok, FB)'],
+      datasets:[{data:[34200,21800,18400,9300,15600,6900],
+        backgroundColor:['#EE4D2D','#F5744F','#F89B7E','#FBC1AE','#131C26','#4A5866'],
+        borderRadius:6, barThickness:16}]},
+    options:{indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false},
+        tooltip:{backgroundColor:'#131C26',padding:10,cornerRadius:8,callbacks:{label:c=>' '+fmtNum(c.raw)+' lượt xem'}}},
+      scales:{x:{border:{display:false},grid:{color:'#F0F2F5'},ticks:{callback:v=>(v/1000)+'k'}},
+              y:{grid:{display:false},ticks:{font:{size:11}}}}}
+  });
+
+  // Trạng thái đơn
+  statusChart = new Chart(document.getElementById('statusChart'),{
+    type:'doughnut',
+    data:{labels:['Hoàn tất','Đang giao','Chờ lấy hàng','Chờ xác nhận','Hủy / hoàn'],
+      datasets:[{data:[86,6,4,2,2],
+        backgroundColor:['#0E8A6B','#EE4D2D','#F5A623','#8B97A3','#D63031'],
+        borderWidth:3, borderColor:'#fff', hoverOffset:6}]},
+    options:{responsive:true, maintainAspectRatio:false, cutout:'64%',
+      plugins:{legend:{position:'right',labels:{boxWidth:10,boxHeight:10,borderRadius:3,useBorderRadius:true,padding:10,font:{size:11}}},
+        tooltip:{backgroundColor:'#131C26',padding:10,cornerRadius:8,callbacks:{label:c=>' '+c.raw+'%'}}}}
+  });
+
+  // Khung giờ vàng
+  const hours=['0h','2h','4h','6h','8h','10h','12h','14h','16h','18h','20h','22h'];
+  const hourData=[2,1,1,3,7,11,14,9,8,10,18,12];
+  hourChart = new Chart(document.getElementById('hourChart'),{
+    type:'bar',
+    data:{labels:hours, datasets:[{data:hourData,
+      backgroundColor:hourData.map(v=>v>=14?'#EE4D2D':'#FBD9CD'), borderRadius:5, barThickness:14}]},
+    options:{responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false},
+        tooltip:{backgroundColor:'#131C26',padding:10,cornerRadius:8,callbacks:{label:c=>' '+c.raw+'% doanh thu ngày'}}},
+      scales:{x:{grid:{display:false}},y:{border:{display:false},grid:{color:'#F0F2F5'},ticks:{callback:v=>v+'%'}}}}
+  });
+}
+
+/* ================= TABLE + RATING ================= */
+function renderProducts(){
+  document.getElementById('prodBody').innerHTML = PRODUCTS.map(p=>{
+    const pct = Math.min(100, p.stock);
+    const state = p.stock<=5 ? ['out','Sắp hết'] : p.stock<=15 ? ['low','Thấp'] : ['ok','Còn hàng'];
+    const barColor = p.stock<=5 ? 'var(--neg)' : p.stock<=15 ? 'var(--warn)' : 'var(--pos)';
+    return `<tr>
+      <td><div class="prod"><div class="prod-thumb">${p.e}</div><div><b>${p.name}</b><small>${p.sku}</small></div></div></td>
+      <td class="num">${fmtNum(p.sold)}</td>
+      <td class="num"><b>${fmtVND(p.rev)}</b></td>
+      <td><span class="stock-bar"><i style="width:${pct}%;background:${barColor}"></i></span><span class="tag ${state[0]}">${state[1]}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderRatings(){
+  document.getElementById('ratingRows').innerHTML = RATINGS.map(([star,pct])=>`
+    <div class="r-row"><span>${star}★</span><div class="r-track"><div class="r-fill" style="width:${pct}%"></div></div><div class="r-pct">${pct}%</div></div>
+  `).join('');
+}
+
+/* ================= LIVE FEED ================= */
+const feedEl = document.getElementById('orderFeed');
+let feedIdx = 0;
+function pushOrder(init){
+  const o = FEED_POOL[feedIdx % FEED_POOL.length]; feedIdx++;
+  const mins = init ? Math.floor(Math.random()*40)+2 : 0;
+  const el = document.createElement('div');
+  el.className = 'feed-item';
+  el.innerHTML = `
+    <div class="feed-ico" style="background:var(--brand-soft)">🛒</div>
+    <div><b>${o.n} vừa đặt hàng</b><small>${o.p} · ${mins===0?'vừa xong':mins+' phút trước'}</small></div>
+    <div class="feed-amt">${fmtFull(o.a)}</div>`;
+  feedEl.prepend(el);
+  while(feedEl.children.length > 6) feedEl.removeChild(feedEl.lastChild);
+}
+for(let i=5;i>=0;i--) pushOrder(true);
+setInterval(()=>pushOrder(false), 9000);
+
+/* ================= RANGE TABS ================= */
+document.getElementById('rangeTabs').addEventListener('click', e=>{
+  const btn = e.target.closest('button'); if(!btn) return;
+  document.querySelectorAll('#rangeTabs button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const days = +btn.dataset.r;
+  renderKPIs(days);
+  buildRevChart(days);
+});
+
+/* ================= INIT ================= */
+document.getElementById('nowStamp').textContent = new Date().toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});
+renderKPIs(30);
+buildRevChart(30);
+buildStatic();
+renderProducts();
+renderRatings();
+</script>
+</body>
+</html>

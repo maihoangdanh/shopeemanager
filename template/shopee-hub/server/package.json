@@ -1,0 +1,17 @@
+{
+  "name": "shopee-hub-server",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node index.js",
+    "seed": "node seed.js",
+    "sync": "node -e \"require('dotenv').config();require('./shopee/sync').syncAll()\""
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.2.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "node-cron": "^3.0.3"
+  }
+}

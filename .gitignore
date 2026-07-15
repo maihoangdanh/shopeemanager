@@ -1,20 +1,13 @@
-# Node
+# Node — không commit, npm install tự tạo lại trong vài giây, không mang giá trị gì trong git
 node_modules/
-web/dist/
-server/data.sqlite
-server/data.sqlite-*
 
-# Bản gốc template user cung cấp — đã copy vào server/+web/ ở gốc dự án, giữ lại
-# trùng lặp không cần thiết trong git (vẫn còn trên máy để tham khảo nếu cần)
-template/
-
-# Python (archive cũ, giữ lại để tham khảo — không phát triển tiếp)
+# Python (archive cũ)
 __pycache__/
 *.pyc
 .pytest_cache/
-_archive_python_backend/**/data.db
-_archive_python_backend/**/dashboard_data.json
 
-# Secrets — không bao giờ commit credential Shopee thật
+# Secrets — KHÔNG BAO GIỜ commit credential Shopee thật. Repo này public — lộ
+# partner_key là bot quét GitHub bắt được trong vài phút, không liên quan gì
+# đến việc đã sync dữ liệu thật hay chưa.
 .env
 *.env
